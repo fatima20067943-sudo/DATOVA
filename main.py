@@ -52,9 +52,24 @@ load_dotenv()
 logger = logging.getLogger("datova")
 app = FastAPI()
 
+APP_VERSION = "2026-11-28 multi-file + chart-explain + compare"
+_APP_DIR = Path(__file__).resolve().parent     # نخدم index.html من جنب هذا الملف مهما كان مكان تشغيل السيرفر
+
+
 @app.get("/")
 def home():
-    return FileResponse("index.html")
+    # no-store: حتى المتصفح ما يعرض نسخة قديمة من الصفحة بعد التحديث
+    return FileResponse(_APP_DIR / "index.html", headers={"Cache-Control": "no-store, max-age=0"})
+
+
+@app.get("/version")
+def version():
+    """للتأكد أي نسخة شغالة: رقم النسخة، ومكان index.html اللي يخدمه السيرفر، وهل فيه الميزات الجديدة."""
+    idx = _APP_DIR / "index.html"
+    html = idx.read_text(encoding="utf-8", errors="ignore") if idx.exists() else ""
+    return {"version": APP_VERSION, "main_py": str(Path(__file__).resolve()), "index_html": str(idx),
+            "index_exists": idx.exists(), "index_has_multi_file": "addFiles" in html,
+            "index_has_chart_explain": "explainMap" in html, "index_has_compare": "renderCompare" in html}
 # Groq (طبقة مجانية). المفتاح يُقرأ من المتغير GROQ_API_KEY
 # اسم الموديل: تحقّق منه في صفحة الموديلات بحسابك في موقع Groq لأنه يتغير
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
