@@ -529,6 +529,107 @@ html{color-scheme:dark}
 .pill.on{color:#14110A;background:#D4AF37;border-color:#E3C14F}
 .w-num{color:#14110A;background:linear-gradient(120deg,#B8901F,#E3C14F)}
 body.print-results .btn{color:#111}
+
+/* ---------- رفع أكثر من ملف ---------- */
+.flist{display:none;flex-direction:column;gap:8px;margin-top:16px;max-height:260px;overflow:auto}
+.flist.show{display:flex}
+.fitem{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--glass-line)}
+.fitem svg{flex:none}
+.fitem .name{flex:1;min-width:0;color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:start}
+.fitem .size{color:var(--gray);font-size:14px;direction:ltr}
+.fsum{margin-top:10px;font-size:14px;color:var(--gray);text-align:center}
+.fsum:empty{display:none}
+
+/* ---------- شرح المخطط ---------- */
+.explain{display:none;margin-top:14px;padding-top:12px;border-top:1px solid var(--glass-line)}
+.explain h4{margin:0 0 8px;font-size:15px;color:var(--ink)}
+.exitem{margin:10px 0;padding:12px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--glass-line)}
+.exq{margin:0 0 6px;font-weight:700;color:var(--purple-2)}
+.exa{margin:0 0 6px;color:var(--ink);white-space:pre-line}
+.exhow{margin:6px 0;color:var(--body);font-size:14.5px}
+.exbusy{color:var(--gray);margin:8px 0}
+.exchips{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.exask{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.exask .finp{flex:1;min-width:160px}
+.ctools .fx{font-size:20px}
+.ctools .fx.q{font-weight:700;font-size:18px}
+body.print-results .explain{display:none!important}
+
+/* ---------- مقارنة الفترات ---------- */
+.cmpbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:14px 18px;margin:14px 0}
+.cmpinfo{min-width:0;flex:1}
+.cmpinfo b{color:var(--ink)}
+.cmpinfo p{margin:4px 0 0;color:var(--gray);font-size:14px}
+.cmpbtns{display:flex;gap:8px;flex-wrap:wrap}
+.cmpbanner{display:none;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 18px;margin:0 auto 18px;max-width:640px}
+.cmpbanner.show{display:flex}
+.cmpbanner small{display:block;color:var(--gray);font-size:13px}
+.cmpbanner b{color:var(--ink)}
+.hitem .pick{display:flex;align-items:center;gap:8px;flex:none}
+.hitem .pick input{width:18px;height:18px;accent-color:#D4AF37;cursor:pointer}
+.psel{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:50%;font-size:12px;font-weight:700;color:#14110A;background:#D4AF37}
+.cmp{display:none;max-width:1000px;margin:0 auto}
+.cmp-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.cmp-title{margin:0 0 16px;color:var(--ink);font-size:clamp(26px,4vw,38px)}
+.cmpgoal{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;padding:16px 18px;margin-bottom:18px;align-items:end}
+.cmpperiods{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:18px}
+.pcard{padding:18px 20px;border-top:4px solid var(--c)}
+.pcard small{display:block;color:var(--gray);font-size:13px}
+.pcard b{display:block;color:var(--ink);font-size:19px;margin:2px 0 6px;overflow:hidden;text-overflow:ellipsis}
+.pcard p{margin:0;color:var(--body);font-size:14px}
+.pcard .pdr{direction:ltr;text-align:start;color:var(--gray)}
+.dbadge{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700;direction:ltr;white-space:nowrap}
+.dgood{background:rgba(94,201,140,.18);color:#8EE2B1}
+.dbad{background:rgba(233,120,165,.2);color:#FAC0D8}
+.dflat{background:rgba(255,255,255,.1);color:var(--gray)}
+.ckpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;margin-bottom:18px}
+.ckpi{padding:14px 16px;border-radius:18px;background:rgba(255,255,255,.06);border:1px solid var(--glass-line);display:grid;gap:8px}
+.ckpi small{color:var(--gray);font-size:13px}
+.kv{display:flex;align-items:baseline;gap:8px;direction:ltr;justify-content:flex-start}
+.kv .kl{font-size:11px;font-weight:700;color:var(--gray);width:14px;text-align:center}
+.kv b{color:var(--ink);font-size:19px;font-weight:600}
+.cmpcharts{display:grid;gap:18px;margin-bottom:18px}
+.cmpsub{margin:0 0 8px;color:var(--gray);font-size:14px}
+.clegend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--gray);margin:0 0 6px}
+.clegend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--c);margin-inline-end:6px}
+.crow{display:grid;grid-template-columns:minmax(70px,26%) 1fr minmax(120px,30%);gap:10px;align-items:center;margin:10px 0;font-size:14px}
+.cbars{display:grid;gap:3px}
+.ctrack{height:8px;border-radius:99px;background:rgba(255,255,255,.1);overflow:hidden}
+.ctrack i{display:block;height:100%;border-radius:99px}
+.cA{background:linear-gradient(90deg,#8e8e93,#C0C0C4)}
+.cB{background:linear-gradient(90deg,#B8962E,#EBCB6B)}
+.cvals{display:grid;gap:3px;justify-items:start}
+.cvals small{direction:ltr;color:var(--gray);font-size:12.5px}
+.ctrend{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ctrend h4{margin:0 0 6px;font-size:14px;color:var(--gray)}
+.ctrend .vbars{height:170px}
+.ctopi{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 14px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid var(--glass-line);margin-bottom:8px}
+.ctopi b{color:var(--ink)}
+.ctopi small{color:var(--gray)}
+.ctopi .tv{margin-inline-start:auto;direction:ltr;color:var(--body);font-size:14px}
+.kchip{padding:2px 10px;border-radius:999px;font-size:12px;font-weight:700;background:rgba(255,255,255,.1);color:var(--ink)}
+@media (max-width:820px){.cmpperiods,.ctrend{grid-template-columns:1fr}.crow{grid-template-columns:1fr}}
+@media print{
+  #compareView{display:none}
+  body.print-cmp{background:#fff!important;--ink:#111111;--body:#2b2b2b;--gray:#555555;--purple:#111111;--purple-2:#333333;--lilac:#BDBDBD;--glass:#fff;--glass-line:#ccc;--shadow:none;font-family:Cairo,Inter,system-ui,sans-serif}
+  body.print-cmp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  body.print-cmp .wrap{max-width:none;padding:0}
+  body.print-cmp #compareView{display:block!important;max-width:none}
+  body.print-cmp .mkt{display:none!important}
+  body.print-cmp .glass,body.print-cmp .ckpi,body.print-cmp .ctopi{background:#fff!important;box-shadow:none!important;backdrop-filter:none!important;border:1px solid #ccc!important}
+  body.print-cmp .cmp-top,body.print-cmp .cmpgoal,body.print-cmp .fx{display:none!important}
+  body.print-cmp .card,body.print-cmp .msec,body.print-cmp .ckpi,body.print-cmp .pcard,body.print-cmp .ctopi{break-inside:avoid}
+  body.print-cmp .ctrack{background:#E6E6E6!important}
+  body.print-cmp .cA{background:#9A9A9A!important}
+  body.print-cmp .cB{background:#222222!important}
+  body.print-cmp .vb-plot i{background:#333333!important}
+  body.print-cmp .dgood{background:#E6E6E6!important;color:#111!important}
+  body.print-cmp .dbad{background:#111!important;color:#fff!important}
+  body.print-cmp .dflat,body.print-cmp .kchip{background:#EDEDED!important;color:#111!important}
+  body.print-cmp .note{background:#EDEDED!important;color:#111!important}
+  body.print-cmp .list svg[fill="#D4AF37"]{fill:#111111!important}
+  body.print-cmp .list svg[stroke="#D4AF37"]{stroke:#111111!important}
+}
 </style>
 </head>
 <body>
@@ -568,15 +669,16 @@ body.print-results .btn{color:#111}
     <h2 class="w-h" data-i18n="wHow"></h2>
     <div class="w-steps"><article class="w-card glass"><span class="w-num">1</span><h3 data-i18n="wS1T"></h3><p data-i18n="wS1P"></p></article><article class="w-card glass"><span class="w-num">2</span><h3 data-i18n="wS2T"></h3><p data-i18n="wS2P"></p></article><article class="w-card glass"><span class="w-num">3</span><h3 data-i18n="wS3T"></h3><p data-i18n="wS3P"></p></article></div>
     <h2 class="w-h" data-i18n="wFeat"></h2>
-    <div class="w-feats"><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><h3 data-i18n="wF1T"></h3><p data-i18n="wF1P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span><h3 data-i18n="wF2T"></h3><p data-i18n="wF2P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span><h3 data-i18n="wF3T"></h3><p data-i18n="wF3P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><h3 data-i18n="wF4T"></h3><p data-i18n="wF4P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><h3 data-i18n="wF5T"></h3><p data-i18n="wF5P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3 data-i18n="wF6T"></h3><p data-i18n="wF6P"></p></article></div>
+    <div class="w-feats"><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9z"/><path d="M19 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg></span><h3 data-i18n="wF1T"></h3><p data-i18n="wF1P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M2 20h20"/></svg></span><h3 data-i18n="wF2T"></h3><p data-i18n="wF2P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4-2v-4z"/></svg></span><h3 data-i18n="wF3T"></h3><p data-i18n="wF3P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg></span><h3 data-i18n="wF4T"></h3><p data-i18n="wF4P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg></span><h3 data-i18n="wF5T"></h3><p data-i18n="wF5P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span><h3 data-i18n="wF6T"></h3><p data-i18n="wF6P"></p></article><article class="w-feat glass"><span class="w-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/></svg></span><h3 data-i18n="wF7T"></h3><p data-i18n="wF7P"></p></article></div>
     <section class="w-prep glass">
       <h3 data-i18n="wPrepT"></h3>
-      <ul><li data-i18n="wP1"></li><li data-i18n="wP2"></li><li data-i18n="wP3"></li><li data-i18n="wP4"></li></ul>
+      <ul><li data-i18n="wP1"></li><li data-i18n="wP2"></li><li data-i18n="wP3"></li><li data-i18n="wP4"></li><li data-i18n="wP5"></li></ul>
       <p class="w-privacy" data-i18n="wPrivacy"></p>
     </section>
     <div class="w-final"><button class="btn big" id="startBtn2" type="button" data-i18n="wStart"></button></div>
   </section>
   <main id="uploadView">
+    <div class="cmpbanner glass" id="cmpBanner"></div>
     <section class="hero">
       <h1><span data-i18n="heroPre"></span> <em data-i18n="heroTitle"></em></h1>
       <p data-i18n="heroSub"></p>
@@ -592,12 +694,9 @@ body.print-results .btn{color:#111}
         <small data-i18n="dropHint"></small>
         <span class="btn ghost" style="margin-top:10px" data-i18n="choose"></span>
       </label>
-      <input type="file" id="fileInput" accept=".csv,.xlsx">
-      <div class="chosen" id="chosen">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#D4AF37" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/></svg>
-        <span class="name" id="fileName"></span>
-        <span class="size" id="fileSize"></span>
-      </div>
+      <input type="file" id="fileInput" accept=".csv,.xlsx" multiple>
+      <div class="flist" id="flist"></div>
+      <div class="fsum" id="fsum"></div>
       <div class="actions" id="actions">
         <button class="btn" id="analyzeBtn" type="button" data-i18n="analyze"></button>
         <button class="btn ghost" id="clearBtn" type="button" data-i18n="change"></button>
@@ -614,6 +713,7 @@ body.print-results .btn{color:#111}
   <section class="results" id="resultsView"></section>
   <section class="hist" id="historyView" style="display:none"></section>
 <section class="mkt" id="marketView"></section>
+<section class="cmp" id="compareView"></section>
   <footer>
     <span class="wordmark sm" aria-label="Beyond">BEY<img class="logo-o" alt="" data-mark>ND</span>
     <p>Beyond the Visible.</p>
@@ -633,11 +733,13 @@ const I18N = {
     heroPre: "حوّل بياناتك إلى",
     heroTitle: "رؤى حقيقية",
     heroSub: "ارفع ملف مبيعاتك أو بيانات مشروعك. Beyond ينظّفها ويحلّلها ويقترح عليك خطوتك الجاية، بدون أي خبرة سابقة.",
-    dropTitle: "اسحب الملف هنا",
-    dropHint: "ملفات CSV أو XLSX بحجم أقصى 20 ميغابايت",
+    dropTitle: "اسحب ملف أو أكثر هنا",
+    dropHint: "ملفات CSV أو XLSX، لين 10 ملفات (20 ميغابايت للملف، 50 للمجموع)",
+    filesWord: "ملفات", multiHint: "كل الملفات تنضم بتحليل واحد، لذلك لازم تكون أعمدتها متشابهة.",
+    errTooMany: "أقصى عدد ملفات بنفس الوقت 10.", errTotalSize: "مجموع حجم الملفات أكبر من 50 ميغابايت.", mergedFiles: "ملفات مدمجة",
     choose: "اختر ملف",
     analyze: "حلّل بياناتي",
-    change: "تغيير الملف",
+    change: "مسح الكل",
     again: "حلّل ملف ثاني",
     pdf: "تحميل النتائج PDF",
     pdfBusy: "جاري التحضير...",
@@ -672,7 +774,7 @@ const I18N = {
     granNone: "بدون تغيير", day: "يومي", week: "أسبوعي", month: "شهري", hideCols: "إخفاء أعمدة من التحليل",
     rowsAfterFilter: "الصفوف بعد الفلتر", staleInsights: "الخلاصة والنصائح لم تتحدّث بعد حسب آخر تعديل على المخططات",
     errFilter: "ما كدرنا نطبّق الفلتر. جرب مرة ثانية.",
-    addChart: "مخطط جديد", restoreCharts: "استعادة المخططات الأصلية", askPlaceholder: "اطلب تحليلاً بكلامك، مثلاً: مبيعات كل مدينة", askBtn: "حلّل لي",
+    addChart: "مخطط جديد", restoreCharts: "استعادة المخططات الأصلية", askPlaceholder: "اطلب تحليلاً بكلامك، مثلاً: مبيعات كل مدينة للمبالغ من مية ألف وفوق", askBtn: "حلّل لي",
     editChart: "تعديل المخطط", removeChart: "حذف المخطط", formAdd: "إضافة المخطط", formSave: "حفظ التعديل", cancel: "إلغاء",
     kindGroup: "تجميع حسب عمود", kindTrend: "اتجاه زمني", fieldKind: "نوع التحليل", fieldGroup: "حسب العمود", fieldDate: "عمود التاريخ",
     fieldValue: "القيمة", fieldAgg: "الدالة", fieldChart: "شكل المخطط", fieldTop: "عدد العناصر", fieldTitle: "العنوان (اختياري)",
@@ -682,6 +784,28 @@ const I18N = {
     problemsTitle: "المشاكل المكتشفة", fix: "الحل", sevHigh: "عالية", sevMed: "متوسطة", sevLow: "منخفضة", srcAi: "بالذكاء الاصطناعي + فحوصات الكود",
     srcRules: "بفحوصات الكود", noProblems: "ما لقينا مشاكل واضحة بالبيانات الحالية.", working: "جاري العمل...", skippedCharts: "تعذّر رسم",
     removeItem: "حذف", trendTitle: "الاتجاه عبر الزمن",
+    cmpTitle: "مقارنة بين الفترات", cmpHint: "علّم على تحليلين للمقارنة بينهم، أو علّم تحليل واحد وقارنه مع ملف جديد.",
+    cmpA: "أ", cmpB: "ب", cmpGo: "قارن التحليلين", cmpWithNew: "قارن مع ملف جديد", cmpFromResults: "قارن مع تحليل آخر",
+    cmpBannerPre: "الملف الجديد راح ينقارن مع التحليل:", cmpCancel: "إلغاء المقارنة",
+    cmpBack: "← تحليلاتي", cmpSwap: "بدّل الترتيب", cmpPrint: "طباعة / حفظ PDF", cmpUpdate: "حدّث المقارنة",
+    cmpGoal: "هدفك من المقارنة (اختياري)", cmpGoalPh: "مثلاً: أعرف شنو نزّل المبيعات",
+    cmpLoading: "جاري بناء المقارنة بين التحليلين…", periodA: "الفترة أ (الأساس)", periodB: "الفترة ب (الأحدث)", cmpRows: "صف",
+    cmpSummary: "خلاصة المقارنة", cmpV_up: "ارتفاع", cmpV_down: "انخفاض", cmpV_mixed: "مختلط", cmpV_flat: "مستقر",
+    cmpKpis: "الأرقام الرئيسية", cmpTop: "أبرز التغيّرات", cmpCharts: "مقارنة المخططات",
+    cmpHighlights: "شنو تغيّر", cmpConcerns: "تنبيهات", cmpRecs: "نصائح للفترة الجاية",
+    cmpNote: "المقارنة تنحسب على كل بيانات التحليلين (بدون الفلتر العام لكل تحليل)، وبنفس مخططات التحليل الأول. الأرقام تبيّن شنو تغيّر وما تبيّن ليش.",
+    cmpNewG: "ظهر جديد", cmpLost: "اختفى", cmpUp: "أكبر ارتفاع", cmpDown: "أكبر هبوط",
+    cmpShowAll: "عرض الكل", cmpShowLess: "عرض أقل", cmpTotal: "الإجمالي", cmpOnlyA: "فقط بالفترة أ", cmpOnlyB: "فقط بالفترة ب",
+    cmpSkipped: "مخططات ما انقارنت", cmpAiFail: "تعذّر كتابة الخلاصة بالذكاء الاصطناعي، الأرقام أدناه سليمة.",
+    cmpPeak: "الذروة", wF7T: "مقارنة بين الفترات",
+    wF7P: "قارن بين تحليلين محفوظين، أو تحليل قديم مع ملف جديد، وشوف شنو ارتفع وشنو نزل وشنو ظهر أو اختفى.",
+    exMark: "؟", explainBtn: "اشرح لي هذا المخطط", explainTitle: "شرح المخطط", exHow: "كيف تقرأه", exTake: "أهم النقاط",
+    exWorking: "جاري تحليل المخطط…", exPlaceholder: "اسأل أي سؤال عن هذا المخطط...", exAsk: "اسأل",
+    exQ1: "شنو أهم شي أنتبه له؟", exQ2: "شنو أسوي حسب هذا المخطط؟", exQ3: "شلون أقرأ هذي الأرقام؟",
+    dupChart: "نسخ وتعديل", chartFilters: "شروط على هذا المخطط فقط",
+    chartFiltersHint: "هذي الشروط تنطبق على هذا المخطط فقط، فوق الفلتر العام. مثال: المبلغ من 100000.",
+    fieldOrder: "الترتيب", orderAuto: "تلقائي", orderDesc: "الأعلى أولاً", orderAsc: "الأدنى أولاً",
+    fieldResMin: "أقل قيمة للنتيجة (لكل مجموعة)", fieldResMax: "أعلى قيمة للنتيجة (لكل مجموعة)",
     myAnalyses: "تحليلاتي", newAnalysis: "+ تحليل جديد", openAnalysis: "فتح", deleteAnalysis: "حذف", confirmDelete: "تحذف هذا التحليل نهائياً؟",
     saved: "تم الحفظ ✓", saving: "جاري الحفظ...", saveFailed: "تعذّر الحفظ",
     notSaved: "هذا التحليل ما انحفظ بحسابك (للعرض فقط).", notSavedOwner: "ما انحفظ: السيرفر ما استلم معرّف المستخدم.", notSavedDb: "ما انحفظ: قاعدة البيانات غير متاحة حالياً.",
@@ -705,12 +829,12 @@ const I18N = {
     wSub: "ارفع ملف مبيعاتك أو بيانات مشروعك، و Beyond ينظّفها ويحلّلها ويرسم لك النتائج ويقترح عليك خطوتك الجاية. بدون أي خبرة سابقة.",
     wStart: "ابدأ التحليل", wB1: "ملفات CSV و Excel", wB2: "بدون خبرة", wB3: "عربي وإنجليزي", wB4: "تقرير PDF جاهز",
     wContinue: "كمّل من وين وقفت", wHow: "كيف يشتغل؟",
-    wS1T: "ارفع ملفك", wS1P: "اسحب ملف CSV أو Excel لين 20 ميغابايت.",
+    wS1T: "ارفع ملفك", wS1P: "اسحب ملف CSV أو Excel لين 20 ميغابايت، أو لين 10 ملفات بنفس الوقت وتنضم بتحليل واحد.",
     wS2T: "نفهمه وننظّفه", wS2P: "نتعرف على نوع نشاطك، ونحذف المكرر، ونوحّد الأرقام والتواريخ والأسماء، ونعالج القيم الناقصة.",
     wS3T: "خذ قرارك", wS3P: "مخططات واضحة وخلاصة ونصائح بلغة بسيطة، تعدّلها بكيفك وتحمّلها PDF.",
     wFeat: "شنو تكدر تسوي؟",
     wF1T: "تنظيف ذكي للبيانات", wF1P: "أرقام وتواريخ وساعات بشكلها الصحيح، وتوحيد الكلمات المكتوبة بأكثر من طريقة.",
-    wF2T: "مخططات تصممها بنفسك", wF2P: "أضف أو عدّل أو احذف أي مخطط، أو اطلب تحليلاً بكلامك.",
+    wF2T: "مخططات تصممها بنفسك", wF2P: "أضف أو عدّل أو احذف أي مخطط، أو اطلب تحليلاً بكلامك مع شروط (مثل: المبيعات من مية ألف وفوق)، واسأل عن أي مخطط ليشرحه لك.",
     wF3T: "فلتر ويومي وأسبوعي وشهري", wF3P: "اعرض فترة معينة، أو أخفِ قيماً وأعمدة ما تريدها.",
     wF4T: "نصائح ومشاكل بالذكاء الاصطناعي", wF4P: "اقتراحات حسب هدفك، واكتشاف المشاكل مع الحل المناسب.",
     wF5T: "تقرير PDF", wF5P: "حمّل التحليل بنفس ما تشوفه، واطبعه أو شاركه.",
@@ -720,6 +844,7 @@ const I18N = {
     wP2: "كل عمود يحتوي نوعاً واحداً من البيانات.",
     wP3: "بيانات Excel تكون بالورقة الأولى من الملف، بدون خلايا مدمجة.",
     wP4: "ملفات CSV تكون بصيغة UTF-8 حتى تظهر الحروف العربية سليمة.",
+    wP5: "إذا ترفع أكثر من ملف، لازم تكون من نفس النوع وبنفس عناوين الأعمدة تقريباً (مثلاً مبيعات كل شهر بملف). نضيف عمود «الملف المصدر» حتى تحلل حسب الملف.",
     wPrivacy: "خصوصيتك: نرسل لخدمة الذكاء الاصطناعي ملخصاً صغيراً فقط (أسماء الأعمدة وعينة قيم ونتائج التحليل) لفهم الملف وكتابة النصائح. وتحليلاتك تنحفظ بقاعدة بيانات الموقع وتنفتح من هذا المتصفح فقط.",
     footer: "تحليل البيانات، رؤى، قرارات أفضل",
     langBtn: "EN"
@@ -728,11 +853,13 @@ const I18N = {
     heroPre: "Turn your data into",
     heroTitle: "Real Insights",
     heroSub: "Upload your sales or business file. Beyond cleans it, analyzes it, and tells you what to do next. No expertise needed.",
-    dropTitle: "Drag your file here",
-    dropHint: "CSV or XLSX files, up to 20 MB",
+    dropTitle: "Drag one or more files here",
+    dropHint: "CSV or XLSX files, up to 10 files (20 MB each, 50 MB total)",
+    filesWord: "files", multiHint: "All files are merged into one analysis, so their columns should be similar.",
+    errTooMany: "You can upload at most 10 files at once.", errTotalSize: "The total size of the files is larger than 50 MB.", mergedFiles: "Merged files",
     choose: "Choose file",
     analyze: "Analyze my data",
-    change: "Change file",
+    change: "Clear all",
     again: "Analyze another file",
     pdf: "Download results (PDF)",
     pdfBusy: "Preparing...",
@@ -767,7 +894,7 @@ const I18N = {
     granNone: "No change", day: "Daily", week: "Weekly", month: "Monthly", hideCols: "Hide columns from the analysis",
     rowsAfterFilter: "Rows after filter", staleInsights: "The summary and advice have not been updated for the latest chart changes yet",
     errFilter: "Couldn't apply the filter. Please try again.",
-    addChart: "New chart", restoreCharts: "Restore original charts", askPlaceholder: "Ask for an analysis in your own words, e.g. sales per city", askBtn: "Analyze",
+    addChart: "New chart", restoreCharts: "Restore original charts", askPlaceholder: "Ask for an analysis in your own words, e.g. sales per city for amounts of 100,000 and above", askBtn: "Analyze",
     editChart: "Edit chart", removeChart: "Remove chart", formAdd: "Add chart", formSave: "Save changes", cancel: "Cancel",
     kindGroup: "Group by a column", kindTrend: "Trend over time", fieldKind: "Analysis type", fieldGroup: "By column", fieldDate: "Date column",
     fieldValue: "Value", fieldAgg: "Function", fieldChart: "Chart style", fieldTop: "Items to show", fieldTitle: "Title (optional)",
@@ -777,6 +904,28 @@ const I18N = {
     problemsTitle: "Detected problems", fix: "Fix", sevHigh: "High", sevMed: "Medium", sevLow: "Low", srcAi: "AI + code checks",
     srcRules: "Code checks", noProblems: "No clear problems found in the current data.", working: "Working...", skippedCharts: "Could not draw",
     removeItem: "Remove", trendTitle: "Trend over time",
+    cmpTitle: "Period comparison", cmpHint: "Tick two analyses to compare them, or tick one and compare it with a new file.",
+    cmpA: "A", cmpB: "B", cmpGo: "Compare the two", cmpWithNew: "Compare with a new file", cmpFromResults: "Compare with another analysis",
+    cmpBannerPre: "The new file will be compared with:", cmpCancel: "Cancel comparison",
+    cmpBack: "← My analyses", cmpSwap: "Swap order", cmpPrint: "Print / Save PDF", cmpUpdate: "Update comparison",
+    cmpGoal: "Your goal for this comparison (optional)", cmpGoalPh: "e.g. find out what dropped sales",
+    cmpLoading: "Building the comparison…", periodA: "Period A (base)", periodB: "Period B (latest)", cmpRows: "rows",
+    cmpSummary: "Comparison summary", cmpV_up: "Up", cmpV_down: "Down", cmpV_mixed: "Mixed", cmpV_flat: "Flat",
+    cmpKpis: "Key numbers", cmpTop: "Biggest changes", cmpCharts: "Chart comparison",
+    cmpHighlights: "What changed", cmpConcerns: "Watch-outs", cmpRecs: "What to do next period",
+    cmpNote: "The comparison uses all the data of both analyses (without each analysis' global filter) and the charts of the first one. The numbers show what changed, not why.",
+    cmpNewG: "New", cmpLost: "Gone", cmpUp: "Biggest rise", cmpDown: "Biggest drop",
+    cmpShowAll: "Show all", cmpShowLess: "Show less", cmpTotal: "Total", cmpOnlyA: "Only in period A", cmpOnlyB: "Only in period B",
+    cmpSkipped: "Charts that could not be compared", cmpAiFail: "The AI summary could not be written; the numbers below are fine.",
+    cmpPeak: "Peak", wF7T: "Period comparison",
+    wF7P: "Compare two saved analyses, or an old analysis with a new file, and see what rose, what fell and what appeared or vanished.",
+    exMark: "?", explainBtn: "Explain this chart", explainTitle: "Chart explanation", exHow: "How to read it", exTake: "Key points",
+    exWorking: "Analyzing the chart…", exPlaceholder: "Ask anything about this chart...", exAsk: "Ask",
+    exQ1: "What is the most important thing to notice?", exQ2: "What should I do based on this chart?", exQ3: "How do I read these numbers?",
+    dupChart: "Copy and edit", chartFilters: "Conditions for this chart only",
+    chartFiltersHint: "These conditions apply to this chart only, on top of the global filter. Example: amount from 100000.",
+    fieldOrder: "Order", orderAuto: "Automatic", orderDesc: "Highest first", orderAsc: "Lowest first",
+    fieldResMin: "Minimum result (per group)", fieldResMax: "Maximum result (per group)",
     myAnalyses: "My analyses", newAnalysis: "+ New analysis", openAnalysis: "Open", deleteAnalysis: "Delete", confirmDelete: "Delete this analysis permanently?",
     saved: "Saved ✓", saving: "Saving...", saveFailed: "Could not save",
     notSaved: "This analysis was not saved to your account (view only).", notSavedOwner: "Not saved: the server did not receive a user ID.", notSavedDb: "Not saved: the database is unavailable right now.",
@@ -800,12 +949,12 @@ const I18N = {
     wSub: "Upload your sales or business file. Beyond cleans it, analyzes it, draws the results and suggests your next step. No expertise needed.",
     wStart: "Start analyzing", wB1: "CSV & Excel files", wB2: "No expertise needed", wB3: "Arabic & English", wB4: "Ready PDF report",
     wContinue: "Continue where you left off", wHow: "How it works",
-    wS1T: "Upload your file", wS1P: "Drag a CSV or Excel file up to 20 MB.",
+    wS1T: "Upload your file", wS1P: "Drag a CSV or Excel file up to 20 MB, or up to 10 files at once that are merged into one analysis.",
     wS2T: "We understand and clean it", wS2P: "We detect your business type, remove duplicates, unify numbers, dates and names, and handle missing values.",
     wS3T: "Make your decision", wS3P: "Clear charts, a summary and advice in plain language. Edit them your way and download a PDF.",
     wFeat: "What you can do",
     wF1T: "Smart data cleaning", wF1P: "Numbers, dates and times in the right form, and words written several ways unified.",
-    wF2T: "Charts you design", wF2P: "Add, edit or remove any chart, or ask for an analysis in your own words.",
+    wF2T: "Charts you design", wF2P: "Add, edit or remove any chart, or ask for an analysis in your own words with conditions (e.g. sales of 100,000 and above), and ask about any chart to have it explained.",
     wF3T: "Filters and daily, weekly, monthly views", wF3P: "Look at a specific period, or hide values and columns you do not want.",
     wF4T: "AI advice and problem detection", wF4P: "Suggestions tailored to your goal, and problems found with a fix for each.",
     wF5T: "PDF report", wF5P: "Download the analysis as you see it, print it or share it.",
@@ -815,6 +964,7 @@ const I18N = {
     wP2: "Each column should hold one kind of data.",
     wP3: "Excel data should be on the first sheet, without merged cells.",
     wP4: "CSV files should be UTF-8 so Arabic text shows correctly.",
+    wP5: "When uploading several files they should be of the same kind with similar column headers (e.g. one sales file per month). We add a “source file” column so you can analyze per file.",
     wPrivacy: "Your privacy: we send the AI service only a small summary (column names, sample values and analysis results) to understand the file and write advice. Your analyses are stored in the site database and open from this browser only.",
     footer: "Data analysis, insights, better decisions",
     langBtn: "عربي"
@@ -822,7 +972,8 @@ const I18N = {
 };
 let lang = "ar";
 try { lang = localStorage.getItem("datova-lang") || "ar"; } catch (e) {}
-let chosenFile = null;
+let chosenFiles = [];
+let cmpSel = [], cmpData = null, cmpIds = null, cmpNew = null, cmpBusy = false, cmpError = "", cmpGoal = "";
 let lastData = null;
 let stepTimer = null;
 const $ = (id) => document.getElementById(id);
@@ -845,6 +996,9 @@ function applyLang() {
   document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
   $("langBtn").textContent = t("langBtn");
   buildSteps();
+  renderFiles();
+  renderCmpBanner();
+  if (curView === "compare" && cmpIds) { if (cmpData && cmpData.lang !== lang) openCompare(cmpIds[0], cmpIds[1]); else renderCompare(); }
   if (lastData) renderResults(lastData);
   if (curView === "market") {
     if (lastData && lastData.marketing && lastData.marketing.lang !== lang) generateMarketing(); else renderMarketing();
@@ -858,6 +1012,8 @@ $("langBtn").addEventListener("click", () => {
   applyLang();
 });
 /* ---------- اختيار الملف ---------- */
+const MAX_FILES = 10;
+const MAX_TOTAL = 50 * 1024 * 1024;
 const drop = $("drop");
 const input = $("fileInput");
 function showError(msg) {
@@ -868,32 +1024,60 @@ function showError(msg) {
 function humanSize(b) {
   return b > 1048576 ? (b / 1048576).toFixed(1) + " MB" : Math.max(1, Math.round(b / 1024)) + " KB";
 }
-function setFile(file) {
+function addFiles(list) {
   showError("");
-  if (!file) return;
-  const ext = "." + file.name.split(".").pop().toLowerCase();
-  if (!ALLOWED.includes(ext)) return showError(t("errType"));
-  if (file.size > MAX_SIZE) return showError(t("errSize"));
-  chosenFile = file;
-  $("fileName").textContent = file.name;
-  $("fileSize").textContent = humanSize(file.size);
-  $("chosen").classList.add("show");
-  $("actions").classList.add("show");
+  let err = "";
+  Array.from(list || []).forEach((file) => {
+    const ext = "." + file.name.split(".").pop().toLowerCase();
+    if (!ALLOWED.includes(ext)) { err = err || t("errType"); return; }
+    if (file.size > MAX_SIZE) { err = err || t("errSize"); return; }
+    if (chosenFiles.some((f) => f.name === file.name && f.size === file.size)) return;   // نفس الملف مرتين
+    if (chosenFiles.length >= MAX_FILES) { err = err || t("errTooMany"); return; }
+    if (chosenFiles.reduce((s, f) => s + f.size, 0) + file.size > MAX_TOTAL) { err = err || t("errTotalSize"); return; }
+    chosenFiles.push(file);
+  });
+  renderFiles();
+  if (err) showError(err);
+}
+function removeFile(i) {
+  chosenFiles.splice(i, 1);
+  renderFiles();
+  showError("");
+}
+function renderFiles() {
+  const box = $("flist");
+  box.innerHTML = "";
+  chosenFiles.forEach((f, i) => {
+    const row = el("div", "fitem");
+    const ic = svgEl("svg", { width: 22, height: 22, viewBox: "0 0 24 24", fill: "none", stroke: "#D4AF37", "stroke-width": 2, "stroke-linecap": "round", "stroke-linejoin": "round", "aria-hidden": "true" });
+    ic.appendChild(svgEl("path", { d: "M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" }));
+    ic.appendChild(svgEl("path", { d: "M14 3v5h5" }));
+    const x = el("button", "fx", "×");
+    x.type = "button";
+    x.title = t("removeItem");
+    x.addEventListener("click", () => removeFile(i));
+    row.append(ic, el("span", "name", f.name), el("span", "size", humanSize(f.size)), x);
+    box.appendChild(row);
+  });
+  box.classList.toggle("show", chosenFiles.length > 0);
+  $("actions").classList.toggle("show", chosenFiles.length > 0);
+  const total = chosenFiles.reduce((s, f) => s + f.size, 0);
+  $("fsum").textContent = chosenFiles.length > 1
+    ? `${chosenFiles.length} ${t("filesWord")} · ${humanSize(total)}. ${t("multiHint")}` : "";
 }
 function clearFile() {
-  chosenFile = null;
+  chosenFiles = [];
   input.value = "";
-  $("chosen").classList.remove("show");
-  $("actions").classList.remove("show");
+  renderFiles();
   showError("");
 }
-input.addEventListener("change", () => setFile(input.files[0]));
+input.addEventListener("change", () => { addFiles(input.files); input.value = ""; });
 $("clearBtn").addEventListener("click", clearFile);
 ["dragenter", "dragover"].forEach((ev) =>
   drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.add("over"); }));
 ["dragleave", "drop"].forEach((ev) =>
   drop.addEventListener(ev, (e) => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", (e) => setFile(e.dataTransfer.files[0]));
+drop.addEventListener("drop", (e) => addFiles(e.dataTransfer.files));
 /* ---------- العرض ---------- */
 let curView = "upload";
 function show(view) {
@@ -904,6 +1088,7 @@ function show(view) {
   $("loadingView").style.display = view === "loading" ? "block" : "none";
   $("resultsView").style.display = view === "results" ? "block" : "none";
   $("marketView").style.display = view === "market" ? "block" : "none";
+  $("compareView").style.display = view === "compare" ? "block" : "none";
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 /* مراحل التحميل شكلية (الـ backend يرد مره وحده بالنهايه) */
@@ -928,12 +1113,12 @@ function startSteps() {
 function stopSteps() { clearInterval(stepTimer); }
 /* ---------- الاتصال بالـ backend ---------- */
 async function analyze() {
-  if (!chosenFile) return;
+  if (!chosenFiles.length) return;
   showError("");
   show("loading");
   startSteps();
   const body = new FormData();
-  body.append("file", chosenFile);
+  chosenFiles.forEach((f) => body.append("files", f));
   try {
     const res = await fetch(API_BASE + "/upload", { method: "POST", body, headers: { "X-Owner": getOwner() } });
     let data = null;
@@ -947,7 +1132,13 @@ async function analyze() {
     lastSaved = savePayload(data);
     setHash(data.saved ? data.upload_id : null);
     renderResults(data);
-    show("results");
+    if (cmpNew && data.upload_id) {            // قارن التحليل القديم مع التحليل الجديد مباشرة
+      const base = cmpNew;
+      cmpNew = null;
+      renderCmpBanner();
+      stopSteps();
+      openCompare(base.id, data.upload_id);
+    } else show("results");
   } catch (err) {
     showError(err instanceof TypeError ? t("errNet") : err.message);
     show("upload");
@@ -1489,17 +1680,112 @@ function donut(labels, values) {
   wrap.append(svg, legend);
   return wrap;
 }
+/* ---------- شرح المخطط والأسئلة عنه ---------- */
+const explainMap = {};
+const exKey = (a) => JSON.stringify([a.spec || a.title, a.labels, a.values]);
+function buildExplain(a) {
+  const key = exKey(a);
+  const st = explainMap[key] || (explainMap[key] = { open: false, busy: false, items: [], error: "", draft: "" });
+  const box = el("div", "explain");
+  const ask = async (q) => {
+    if (st.busy) return;
+    st.busy = true; st.error = "";
+    paint();
+    try {
+      const d = lastData || {};
+      const data = await api("/explain-chart", {
+        lang, title: a.title, chart: a.chart, labels: a.labels, values: a.values, stats: a.stats || {}, spec: a.spec || {},
+        scope: a.scope || [], filter: (d.filter_info && d.filter_info.descriptions) || [], business_type: d.business_type || "",
+        question: q || null
+      });
+      st.items.push({ q: q || "", answer: data.answer, how: data.how_to_read || "", takeaways: data.takeaways || [] });
+    } catch (err) {
+      st.error = err instanceof TypeError ? t("errNet") : err.message;
+    }
+    st.busy = false;
+    paint();
+  };
+  function paint() {
+    box.innerHTML = "";
+    box.style.display = st.open ? "block" : "none";
+    if (!st.open) return;
+    box.appendChild(el("h4", "", t("explainTitle")));
+    st.items.forEach((it) => {
+      const row = el("div", "exitem");
+      if (it.q) row.appendChild(el("p", "exq", it.q));
+      row.appendChild(el("p", "exa", it.answer));
+      if (it.how) {
+        const p = el("p", "exhow");
+        p.append(el("b", "", t("exHow") + ": "), document.createTextNode(it.how));
+        row.appendChild(p);
+      }
+      if (it.takeaways.length) {
+        row.appendChild(el("b", "", t("exTake")));
+        const ul = el("ul", "mlist");
+        it.takeaways.forEach((x) => ul.appendChild(el("li", "", x)));
+        row.appendChild(ul);
+      }
+      box.appendChild(row);
+    });
+    if (st.busy) box.appendChild(el("p", "exbusy", t("exWorking")));
+    if (st.error) box.appendChild(el("div", "error show", st.error));
+    const chips = el("div", "exchips");
+    ["exQ1", "exQ2", "exQ3"].forEach((k) => {
+      const b = el("button", "pill", t(k));
+      b.type = "button";
+      b.disabled = st.busy;
+      b.addEventListener("click", () => ask(t(k)));
+      chips.appendChild(b);
+    });
+    const row = el("div", "exask");
+    const inp = fInput("text", st.draft, t("exPlaceholder"), (v) => (st.draft = v), { maxlength: "400" });
+    const go = el("button", "btn sm", t("exAsk"));
+    go.type = "button";
+    go.disabled = st.busy;
+    const send = () => { const q = st.draft.trim(); if (!q) return; st.draft = ""; ask(q); };
+    inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); send(); } });
+    go.addEventListener("click", send);
+    row.append(inp, go);
+    box.append(chips, row);
+  }
+  box.toggle = () => {
+    st.open = !st.open;
+    paint();
+    if (st.open && !st.items.length && !st.busy) ask(null);
+  };
+  paint();
+  return box;
+}
+function specForForm(a) {
+  const s = a.spec;
+  return { ...s, value: s.value || "", title: s.title || a.title, result_min: s.result_min ?? "", result_max: s.result_max ?? "", order: s.order || "" };
+}
 function chartCard(a, i, editable) {
   const card = el("article", "card glass");
   const head = el("div", "chead");
   head.appendChild(el("h3", "", a.title));
+  const tools = el("div", "ctools");
+  const ex = buildExplain(a);
+  const qb = el("button", "fx q", t("exMark"));
+  qb.type = "button";
+  qb.title = t("explainBtn");
+  qb.addEventListener("click", ex.toggle);
+  tools.appendChild(qb);
   if (editable && a.spec) {
-    const tools = el("div", "ctools");
+    const meta = lastData && lastData.filter_meta;
+    const dup = el("button", "fx", "⧉");
+    dup.type = "button";
+    dup.title = t("dupChart");
+    dup.addEventListener("click", () => {
+      dState.form = { mode: "add", index: -1, spec: specForForm(a), rows: filtersToRows(meta, a.spec.filters) };
+      renderResults(lastData);
+      scrollToForm();
+    });
     const ed = el("button", "fx", "✎");
     ed.type = "button";
     ed.title = t("editChart");
     ed.addEventListener("click", () => {
-      dState.form = { mode: "edit", index: i, spec: { ...a.spec, value: a.spec.value || "", title: a.spec.title || a.title } };
+      dState.form = { mode: "edit", index: i, spec: specForForm(a), rows: filtersToRows(meta, a.spec.filters) };
       renderResults(lastData);
       scrollToForm();
     });
@@ -1512,10 +1798,16 @@ function chartCard(a, i, editable) {
       renderResults(lastData);
       scheduleInsightsRefresh();
     });
-    tools.append(ed, rm);
-    head.appendChild(tools);
+    tools.append(dup, ed, rm);
   }
+  head.appendChild(tools);
   card.appendChild(head);
+  if ((a.scope || []).length) {                 // الشروط المطبقة على هذا المخطط
+    const sc = el("div", "notes");
+    sc.style.marginBottom = "10px";
+    a.scope.forEach((x) => sc.appendChild(el("span", "note", x)));
+    card.appendChild(sc);
+  }
   const isTime = a.labels.length > 1 && a.labels.every((l) => /^\d{4}-\d{2}(-\d{2})?$/.test(l));
   if (a.chart === "pie") card.appendChild(donut(a.labels, a.values));
   else card.appendChild(isTime ? vBars(a.labels, a.values) : hBars(a.labels, a.values));
@@ -1531,6 +1823,7 @@ function chartCard(a, i, editable) {
     if (st.change_pct !== undefined) add(`${t("statChange")}: ${st.change_pct > 0 ? "+" : ""}${st.change_pct}%`);
     if (cs.childNodes.length) card.appendChild(cs);
   }
+  card.appendChild(ex);
   return card;
 }
 function listCard(title, items, kind, opts = {}) {
@@ -1611,7 +1904,7 @@ function labeled(text, input) {
   l.append(el("span", "", text), input);
   return l;
 }
-function filterRow(meta, row, rebuild) {
+function filterRow(meta, row, rebuild, list = fState.rows) {
   const c = colOf(meta, row.column) || meta.columns[0];
   const box = el("div", "frow");
   box.appendChild(fSelect(meta.columns.map((x) => [x.name, x.name]), row.column, (v) => {
@@ -1660,7 +1953,7 @@ function filterRow(meta, row, rebuild) {
   const x = el("button", "fx", "×");
   x.type = "button";
   x.title = t("remove");
-  x.addEventListener("click", () => { fState.rows.splice(fState.rows.indexOf(row), 1); rebuild(); });
+  x.addEventListener("click", () => { list.splice(list.indexOf(row), 1); rebuild(); });
   box.appendChild(x);
   return box;
 }
@@ -1752,9 +2045,9 @@ function buildFilterPanel(d) {
 /* ---------- لوحة المعلومات المخصصة ---------- */
 let dState = { form: null, askText: "", advice: false, goal: "" };
 let curMsg = null;
-function filterPayload(meta) {
+function rowsToFilters(meta, rows) {
   const filters = [];
-  fState.rows.forEach((r) => {
+  (rows || []).forEach((r) => {
     const c = colOf(meta, r.column);
     if (!c) return;
     if (c.kind === "category") {
@@ -1773,7 +2066,26 @@ function filterPayload(meta) {
       if (f.start || f.end) filters.push(f);
     }
   });
-  return { filters, hidden_columns: fState.hidden, granularity: fState.gran || null, date_column: fState.dateCol || null };
+  return filters;
+}
+/* العكس: شروط محفوظة بالمخطط -> صفوف تنعرض بنموذج التعديل */
+function filtersToRows(meta, filters) {
+  return (filters || []).map((f) => {
+    const c = meta && colOf(meta, f.column);
+    if (!c) return null;
+    const r = blankRow(c);
+    if (f.op) r.op = f.op;
+    r.values = Array.isArray(f.values) ? f.values.map(String) : [];
+    r.text = f.value != null ? String(f.value) : "";
+    r.min = f.min != null ? String(f.min) : "";
+    r.max = f.max != null ? String(f.max) : "";
+    r.start = f.start || "";
+    r.end = f.end || "";
+    return r;
+  }).filter(Boolean);
+}
+function filterPayload(meta) {
+  return { filters: rowsToFilters(meta, fState.rows), hidden_columns: fState.hidden, granularity: fState.gran || null, date_column: fState.dateCol || null };
 }
 const currentSpecs = (d) => (d.analyses || []).map((a) => a.spec).filter(Boolean);
 const keepInfo = (fi) => (fi && (fi.descriptions || []).length ? fi : undefined);
@@ -1895,10 +2207,13 @@ function blankSpec(meta) {
   const g = visibleCols(meta, ["category", "numeric"])[0];
   return { kind: "group_agg", group_by: g ? g.name : "", value: "", agg: "count", top_n: 10, chart: "bar", title: "" };
 }
-function normalizeSpec(s) {
+function normalizeSpec(s, meta, rows) {
+  const num = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
+  const trend = s.kind === "monthly_trend";
   return {
     kind: s.kind, group_by: s.group_by, value: s.value || null, agg: s.value ? s.agg : "count",
-    top_n: Math.max(1, Math.min(30, Number(s.top_n) || 10)), chart: s.kind === "monthly_trend" ? "bar" : s.chart, title: (s.title || "").trim()
+    top_n: Math.max(1, Math.min(30, Number(s.top_n) || 10)), chart: trend ? "bar" : s.chart, title: (s.title || "").trim(),
+    filters: rowsToFilters(meta, rows), result_min: num(s.result_min), result_max: num(s.result_max), order: trend ? "" : (s.order || "")
   };
 }
 function chartForm(d) {
@@ -1929,13 +2244,32 @@ function chartForm(d) {
     grid.appendChild(labeledSel(t("fieldChart"), [["bar", t("chartBar")], ["pie", t("chartPie")]], s.chart, (v) => (s.chart = v)));
     grid.appendChild(labeled(t("fieldTop"), fInput("number", String(s.top_n), "", (v) => (s.top_n = v), { min: "1", max: "30" })));
   }
+  if (!isTrend) grid.appendChild(labeledSel(t("fieldOrder"), [["", t("orderAuto")], ["desc", t("orderDesc")], ["asc", t("orderAsc")]], s.order || "", (v) => (s.order = v)));
+  grid.appendChild(labeled(t("fieldResMin"), fInput("number", s.result_min ?? "", "", (v) => (s.result_min = v), { step: "any" })));
+  grid.appendChild(labeled(t("fieldResMax"), fInput("number", s.result_max ?? "", "", (v) => (s.result_max = v), { step: "any" })));
   grid.appendChild(labeled(t("fieldTitle"), fInput("text", s.title || "", "", (v) => (s.title = v))));
+  const fbox = el("div", "fgroup");
+  fbox.style.marginBottom = "12px";
+  fbox.appendChild(el("h4", "", t("chartFilters")));
+  fbox.appendChild(el("p", "mnote", t("chartFiltersHint")));
+  const frows = el("div", "frows");
+  const paintRows = () => {
+    frows.innerHTML = "";
+    f.rows.forEach((r) => frows.appendChild(filterRow(meta, r, paintRows, f.rows)));
+  };
+  paintRows();
+  const addCond = el("button", "btn ghost sm", "+ " + t("addFilter"));
+  addCond.type = "button";
+  addCond.style.marginTop = "8px";
+  addCond.addEventListener("click", () => { if (meta.columns.length) { f.rows.push(blankRow(meta.columns[0])); paintRows(); } });
+  fbox.append(frows, addCond);
   const ok = el("button", "btn", f.mode === "edit" ? t("formSave") : t("formAdd"));
   ok.type = "button";
   ok.addEventListener("click", () => guarded(ok, async () => {
     if (!s.group_by) throw new Error(t("errGeneric"));
     const specs = (d.analyses || []).map((a) => a.spec);
-    if (f.mode === "edit") specs[f.index] = normalizeSpec(s); else specs.push(normalizeSpec(s));
+    const ns = normalizeSpec(s, meta, f.rows);
+    if (f.mode === "edit") specs[f.index] = ns; else specs.push(ns);
     dState.form = null;
     await refreshDashboard(d, specs.filter(Boolean));
   }));
@@ -1944,7 +2278,7 @@ function chartForm(d) {
   cancel.addEventListener("click", () => { dState.form = null; renderResults(d); });
   const acts = el("div", "factions");
   acts.append(ok, cancel);
-  box.append(grid, acts);
+  box.append(grid, fbox, acts);
   return box;
 }
 /* ---- شريط المخططات: مخطط جديد / طلب بالكتابة / استعادة ---- */
@@ -1953,7 +2287,7 @@ function buildDashBar(d) {
   const row = el("div", "dbtns");
   const add = el("button", "btn ghost sm", "+ " + t("addChart"));
   add.type = "button";
-  add.addEventListener("click", () => { dState.form = { mode: "add", index: -1, spec: blankSpec(d.filter_meta) }; renderResults(d); scrollToForm(); });
+  add.addEventListener("click", () => { dState.form = { mode: "add", index: -1, spec: blankSpec(d.filter_meta), rows: [] }; renderResults(d); scrollToForm(); });
   const restore = el("button", "btn ghost sm", t("restoreCharts"));
   restore.type = "button";
   restore.addEventListener("click", () => guarded(restore, async () => {
@@ -2016,9 +2350,16 @@ function renderResults(d) {
   chip.append(el("small", "", t("business")), document.createTextNode(d.business_type || "-"));
   const again = el("button", "btn ghost", t("again"));
   again.type = "button";
-  again.addEventListener("click", () => { lastData = null; baseData = null; resetFilter(); setHash(null); root.innerHTML = ""; clearFile(); show("upload"); });
+  again.addEventListener("click", () => { cmpNew = null; renderCmpBanner(); lastData = null; baseData = null; resetFilter(); setHash(null); root.innerHTML = ""; clearFile(); show("upload"); });
   const btns = el("div", "res-btns");
-  btns.append(buildDownloadMenu(), again);
+  btns.appendChild(buildDownloadMenu());
+  if (d.saved && d.upload_id) {
+    const cb = el("button", "btn ghost", t("cmpFromResults"));
+    cb.type = "button";
+    cb.addEventListener("click", () => { cmpSel = [d.upload_id]; openHistory(); });
+    btns.appendChild(cb);
+  }
+  btns.appendChild(again);
   head.append(chip, btns);
   root.appendChild(head);
   if (d.saved) root.appendChild(buildTitleRow(d));
@@ -2059,6 +2400,10 @@ function renderResults(d) {
   );
   root.appendChild(stats);
   const notes = el("div", "notes");
+  if ((d.files || []).length > 1) {
+    notes.appendChild(el("span", "note", `${t("mergedFiles")}: ${d.files.length}`));
+    d.files.forEach((f) => notes.appendChild(el("span", "note", `${f.name} (${fmt(f.rows)})`)));
+  }
   Object.entries(rep.filled_columns || {}).forEach(([col, how]) =>
     notes.appendChild(el("span", "note", `${t("filled")}: ${col} (${t(how) || how})`)));
   (rep.dropped_columns || []).forEach((col) =>
@@ -2176,6 +2521,8 @@ function fmtDate(s) {
   return isNaN(dt) ? String(s) : dt.toLocaleString(lang === "ar" ? "ar-IQ" : "en-US", { dateStyle: "medium", timeStyle: "short" });
 }
 async function openHistory() {
+  cmpNew = null;
+  renderCmpBanner();
   show("history");
   const box = $("historyView");
   box.innerHTML = "";
@@ -2190,18 +2537,73 @@ async function openHistory() {
   }
   renderHistory();
 }
+function buildCmpBar() {
+  const bar = el("div", "cmpbar glass");
+  const info = el("div", "cmpinfo");
+  info.appendChild(el("b", "", t("cmpTitle")));
+  const names = cmpSel.map((id, i) => {
+    const it = (histItems || []).find((x) => x.id === id);
+    return `${t(i ? "cmpB" : "cmpA")}: ${it ? it.title : ""}`;
+  });
+  info.appendChild(el("p", "", cmpSel.length ? names.join("  ·  ") : t("cmpHint")));
+  const go = el("button", "btn sm", t("cmpGo"));
+  go.type = "button";
+  go.disabled = cmpSel.length !== 2;
+  go.addEventListener("click", () => openCompare(cmpSel[0], cmpSel[1]));
+  const nw = el("button", "btn ghost sm", t("cmpWithNew"));
+  nw.type = "button";
+  nw.disabled = cmpSel.length !== 1;
+  nw.addEventListener("click", compareWithNew);
+  const btns = el("div", "cmpbtns");
+  btns.append(go, nw);
+  bar.append(info, btns);
+  return bar;
+}
+function compareWithNew() {
+  const it = (histItems || []).find((x) => x.id === cmpSel[0]);
+  if (!it) return;
+  cmpNew = { id: it.id, title: it.title };
+  clearFile();
+  renderCmpBanner();
+  show("upload");
+}
+function renderCmpBanner() {
+  const b = $("cmpBanner");
+  if (!b) return;
+  b.innerHTML = "";
+  b.classList.toggle("show", !!cmpNew);
+  if (!cmpNew) return;
+  const tx = el("div");
+  tx.append(el("small", "", t("cmpBannerPre")), el("b", "", cmpNew.title));
+  const x = el("button", "btn ghost sm", t("cmpCancel"));
+  x.type = "button";
+  x.addEventListener("click", () => { cmpNew = null; renderCmpBanner(); });
+  b.append(tx, x);
+}
 function renderHistory() {
   const box = $("historyView");
   box.innerHTML = "";
+  cmpSel = cmpSel.filter((id) => (histItems || []).some((x) => x.id === id));
   const head = el("div", "res-head");
   const nb = el("button", "btn", t("newAnalysis"));
   nb.type = "button";
-  nb.addEventListener("click", () => { lastData = null; baseData = null; resetFilter(); setHash(null); clearFile(); show("upload"); });
+  nb.addEventListener("click", () => { cmpNew = null; renderCmpBanner(); lastData = null; baseData = null; resetFilter(); setHash(null); clearFile(); show("upload"); });
   head.append(el("h2", "sec-title", t("myAnalyses")), nb);
-  box.append(head, el("p", "", t("histHint")));
+  box.append(head, el("p", "", t("histHint")), buildCmpBar());
   const list = el("div", "hlist");
   (histItems || []).forEach((it) => {
     const card = el("div", "hitem glass");
+    const pick = el("label", "pick");
+    const cb = el("input");
+    cb.type = "checkbox";
+    cb.checked = cmpSel.includes(it.id);
+    cb.addEventListener("change", () => {
+      cmpSel = cb.checked ? [...cmpSel, it.id].slice(-2) : cmpSel.filter((x) => x !== it.id);
+      renderHistory();
+    });
+    pick.appendChild(cb);
+    const pos = cmpSel.indexOf(it.id);
+    if (pos >= 0) pick.appendChild(el("span", "psel", t(pos === 0 ? "cmpA" : "cmpB")));
     const info = el("div", "hinfo");
     info.append(el("b", "", it.title), el("span", "", [it.business_type, `${t("lastEdit")}: ${fmtDate(it.updated_at)}`].filter(Boolean).join(" · ")));
     const acts = el("div", "hbtns2");
@@ -2215,6 +2617,7 @@ function renderHistory() {
       try {
         await api("/analysis/" + it.id, undefined, "DELETE");
         histItems = histItems.filter((x) => x.id !== it.id);
+        cmpSel = cmpSel.filter((x) => x !== it.id);
         if (lastData && lastData.upload_id === it.id) { lastData = null; baseData = null; setHash(null); }
         renderHistory();
       } catch (err) {
@@ -2222,7 +2625,7 @@ function renderHistory() {
       }
     });
     acts.append(op, del);
-    card.append(info, acts);
+    card.append(pick, info, acts);
     list.appendChild(card);
   });
   if (!(histItems || []).length) list.appendChild(el("p", "", t("noSaved")));
@@ -2488,6 +2891,252 @@ async function openMarketing() {
 }
 
 /* ---------- واجهة الترحيب ---------- */
+/* ---------- مقارنة الفترات ---------- */
+const CMP_COL = { a: "#C0C0C4", b: "#D4AF37" };
+const fmtSigned = (x) => (x > 0 ? "+" : x < 0 ? "-" : "") + fmt(Math.abs(x));
+function deltaBadge(delta, pct, inverse) {
+  const flat = !delta || Math.abs(delta) < 1e-9;
+  const good = (delta > 0) !== !!inverse;
+  const arrow = flat ? "■" : delta > 0 ? "▲" : "▼";
+  const txt = pct != null ? `${pct > 0 ? "+" : ""}${Number(pct).toFixed(1)}%` : fmtSigned(delta);
+  return el("span", "dbadge " + (flat ? "dflat" : good ? "dgood" : "dbad"), `${arrow} ${txt}`);
+}
+async function openCompare(aId, bId) {
+  cmpIds = [aId, bId];
+  cmpBusy = true;
+  cmpError = "";
+  cmpData = null;
+  try { history.replaceState(null, "", "#c=" + aId + "-" + bId); } catch (e) {}
+  show("compare");
+  renderCompare();
+  try {
+    cmpData = await api("/compare", { a_id: aId, b_id: bId, lang, goal: cmpGoal.trim() || null });
+  } catch (err) {
+    cmpError = err instanceof TypeError ? t("errNet") : err.message;
+  }
+  cmpBusy = false;
+  if (curView === "compare") renderCompare();
+}
+function printCompare() {
+  document.body.classList.add("print-cmp");
+  const done = () => { document.body.classList.remove("print-cmp"); window.removeEventListener("afterprint", done); };
+  window.addEventListener("afterprint", done);
+  window.print();
+}
+function cmpPeriodCard(which, m) {
+  const c = el("div", "glass pcard");
+  c.style.setProperty("--c", CMP_COL[which]);
+  c.append(el("small", "", t(which === "a" ? "periodA" : "periodB")), el("b", "", m.title));
+  c.appendChild(el("p", "", `${fmt(m.rows)} ${t("cmpRows")}`));
+  const dr = m.date_ranges || {};
+  const first = Object.keys(dr)[0];
+  if (first) c.appendChild(el("p", "pdr", `${dr[first][0]}  →  ${dr[first][1]}`));
+  return c;
+}
+function cmpKpiCard(k) {
+  const c = el("div", "ckpi");
+  c.appendChild(el("small", "", k.label));
+  [["a", t("cmpA")], ["b", t("cmpB")]].forEach(([w, l]) => {
+    const row = el("div", "kv");
+    row.append(el("span", "kl", l), el("b", "", fmt(k[w])));
+    c.appendChild(row);
+  });
+  const bw = el("div");
+  bw.appendChild(deltaBadge(k.delta, k.pct, k.inverse));
+  c.appendChild(bw);
+  return c;
+}
+function cmpLegend() {
+  const lg = el("div", "clegend");
+  [["a", "periodA"], ["b", "periodB"]].forEach(([w, k]) => {
+    const s = el("span", "", t(k));
+    s.style.setProperty("--c", CMP_COL[w]);
+    lg.appendChild(s);
+  });
+  return lg;
+}
+function cmpGroupCard(c) {
+  const card = el("article", "card glass");
+  const head = el("div", "chead");
+  head.appendChild(el("h3", "", c.title));
+  if (c.total_delta != null) head.appendChild(deltaBadge(c.total_delta, c.total_pct, c.inverse));
+  card.appendChild(head);
+  if (c.a_total != null) card.appendChild(el("p", "cmpsub", `${t("cmpTotal")}: ${fmt(c.a_total)}  →  ${fmt(c.b_total)}`));
+  card.appendChild(cmpLegend());
+  const box = el("div", "crows");
+  let all = false;
+  const LIMIT = 10;
+  const paint = () => {
+    box.innerHTML = "";
+    const shown = all ? c.rows : c.rows.slice(0, LIMIT);
+    const mx = Math.max(...shown.map((r) => Math.max(Math.abs(r.a || 0), Math.abs(r.b || 0))), 1);
+    shown.forEach((r) => {
+      const row = el("div", "crow");
+      const lab = el("span", "hb-label", r.label);
+      lab.title = r.label;
+      const bars = el("div", "cbars");
+      [["a", "cA"], ["b", "cB"]].forEach(([w, cls]) => {
+        const tr = el("div", "ctrack");
+        const f = el("i", cls);
+        f.style.width = (Math.abs(r[w] || 0) / mx) * 100 + "%";
+        tr.appendChild(f);
+        bars.appendChild(tr);
+      });
+      const vals = el("div", "cvals");
+      if (r.a == null) vals.appendChild(el("span", "kchip", t("cmpOnlyB")));
+      else if (r.b == null) vals.appendChild(el("span", "kchip", t("cmpOnlyA")));
+      else vals.appendChild(deltaBadge(r.delta, r.pct, c.inverse));
+      vals.appendChild(el("small", "", `${r.a == null ? "—" : fmt(r.a)}  →  ${r.b == null ? "—" : fmt(r.b)}`));
+      row.append(lab, bars, vals);
+      box.appendChild(row);
+    });
+    if (c.rows.length > LIMIT) {
+      const tg = el("button", "btn ghost sm", t(all ? "cmpShowLess" : "cmpShowAll"));
+      tg.type = "button";
+      tg.addEventListener("click", () => { all = !all; paint(); });
+      box.appendChild(tg);
+    }
+  };
+  paint();
+  card.appendChild(box);
+  const chips = el("div", "notes");
+  chips.style.marginTop = "12px";
+  [["up", "cmpUp"], ["down", "cmpDown"], ["new", "cmpNewG"], ["lost", "cmpLost"]].forEach(([k, key]) => {
+    (c.movers[k] || []).slice(0, 2).forEach((m) => {
+      const extra = m.pct != null ? ` ${m.pct > 0 ? "+" : ""}${m.pct}%` : "";
+      chips.appendChild(el("span", "note", `${t(key)}: ${m.label}${extra}`));
+    });
+  });
+  if (chips.childNodes.length) card.appendChild(chips);
+  return card;
+}
+function cmpTrendCard(c) {
+  const card = el("article", "card glass");
+  const head = el("div", "chead");
+  head.appendChild(el("h3", "", c.title));
+  if (c.total_delta != null) head.appendChild(deltaBadge(c.total_delta, c.total_pct, c.inverse));
+  card.appendChild(head);
+  if (c.a_total != null) card.appendChild(el("p", "cmpsub", `${t("cmpTotal")}: ${fmt(c.a_total)}  →  ${fmt(c.b_total)}`));
+  const grid = el("div", "ctrend");
+  [["a", "periodA"], ["b", "periodB"]].forEach(([w, key]) => {
+    const col = el("div");
+    col.appendChild(el("h4", "", t(key)));
+    col.appendChild(vBars(c[w + "_labels"], c[w + "_values"]));
+    const pk = c[w + "_peak"];
+    if (pk && pk[0]) col.appendChild(el("p", "cmpsub", `${t("cmpPeak")}: ${pk[0]} (${fmt(pk[1])})`));
+    grid.appendChild(col);
+  });
+  card.appendChild(grid);
+  return card;
+}
+function renderCompare() {
+  const root = $("compareView");
+  root.innerHTML = "";
+  const top = el("div", "cmp-top");
+  const back = el("button", "btn ghost", t("cmpBack"));
+  back.type = "button";
+  back.addEventListener("click", () => { setHash(null); openHistory(); });
+  const right = el("div", "res-btns");
+  if (cmpData && !cmpBusy && cmpIds) {
+    const sw = el("button", "btn ghost", t("cmpSwap"));
+    sw.type = "button";
+    sw.addEventListener("click", () => openCompare(cmpIds[1], cmpIds[0]));
+    const pr = el("button", "btn ghost", t("cmpPrint"));
+    pr.type = "button";
+    pr.addEventListener("click", printCompare);
+    right.append(sw, pr);
+  }
+  top.append(back, right);
+  root.append(top, el("h1", "cmp-title", t("cmpTitle")));
+
+  const ctl = el("section", "glass cmpgoal");
+  const gen = el("button", "btn", t("cmpUpdate"));
+  gen.type = "button";
+  gen.disabled = cmpBusy || !cmpIds;
+  gen.addEventListener("click", () => openCompare(cmpIds[0], cmpIds[1]));
+  ctl.append(labeled(t("cmpGoal"), fInput("text", cmpGoal, t("cmpGoalPh"), (v) => (cmpGoal = v))), gen);
+  root.appendChild(ctl);
+
+  if (cmpBusy) {
+    const ld = el("section", "glass msec mpulse");
+    ld.appendChild(el("p", "", t("cmpLoading")));
+    root.appendChild(ld);
+    return;
+  }
+  if (cmpError) {
+    const er = el("section", "glass msec");
+    er.appendChild(el("div", "error show", cmpError));
+    root.appendChild(er);
+    return;
+  }
+  if (!cmpData) return;
+  const d = cmpData;
+
+  const per = el("div", "cmpperiods");
+  per.append(cmpPeriodCard("a", d.a), cmpPeriodCard("b", d.b));
+  root.appendChild(per);
+
+  // الخلاصة
+  const sc = el("section", "glass msec");
+  const sh = el("div", "sum-head");
+  sh.appendChild(el("h2", "", t("cmpSummary")));
+  const ins = d.insights;
+  if (ins) {
+    const v = ins.verdict;
+    sh.appendChild(el("span", "dbadge " + (v === "up" ? "dgood" : v === "down" ? "dbad" : "dflat"), t("cmpV_" + v)));
+  }
+  const main = (d.kpis || [])[1];
+  if (main) { const mb = deltaBadge(main.delta, main.pct, main.inverse); mb.title = main.label; sh.appendChild(mb); }
+  sc.appendChild(sh);
+  if (ins) sc.appendChild(el("p", "mquote", ins.summary));
+  else sc.appendChild(el("span", "note warn", t("cmpAiFail")));
+  root.appendChild(sc);
+
+  // الأرقام الرئيسية
+  root.appendChild(el("h2", "sec-title", t("cmpKpis")));
+  const kg = el("div", "ckpis");
+  (d.kpis || []).forEach((k) => kg.appendChild(cmpKpiCard(k)));
+  root.appendChild(kg);
+
+  // أبرز التغيرات
+  if ((d.top_changes || []).length) {
+    root.appendChild(el("h2", "sec-title", t("cmpTop")));
+    const kmap = { up: "cmpUp", down: "cmpDown", new: "cmpNewG", lost: "cmpLost" };
+    const tl = el("div");
+    d.top_changes.forEach((x) => {
+      const it = el("div", "ctopi");
+      it.append(el("span", "kchip", t(kmap[x.kind])), el("b", "", x.label), el("small", "", `${x.group_by} · ${x.chart}`));
+      const tv = el("span", "tv", `${x.a == null ? "—" : fmt(x.a)}  →  ${x.b == null ? "—" : fmt(x.b)}`);
+      it.append(tv, deltaBadge(x.delta, x.pct, false));
+      tl.appendChild(it);
+    });
+    root.appendChild(tl);
+  }
+
+  // مقارنة المخططات
+  root.appendChild(el("h2", "sec-title", t("cmpCharts")));
+  const cg = el("div", "cmpcharts");
+  (d.charts || []).forEach((c) => cg.appendChild(c.kind === "trend" ? cmpTrendCard(c) : cmpGroupCard(c)));
+  root.appendChild(cg);
+
+  // الاستنتاجات والنصائح
+  if (ins) {
+    const two = el("div", "two");
+    two.append(listCard(t("cmpHighlights"), ins.highlights, "insight"), listCard(t("cmpConcerns"), ins.concerns, "insight"));
+    root.appendChild(two);
+    if ((ins.recommendations || []).length) {
+      const rc = listCard(t("cmpRecs"), ins.recommendations, "rec");
+      rc.style.marginTop = "18px";
+      root.appendChild(rc);
+    }
+  }
+  const notes = el("div", "notes");
+  notes.style.marginTop = "18px";
+  if ((d.skipped || []).length) notes.appendChild(el("span", "note warn", `${t("cmpSkipped")}: ${d.skipped.join("، ")}`));
+  root.appendChild(notes);
+  root.appendChild(el("p", "mnote", t("cmpNote")));
+}
+
 function renderContinue() {
   const box = $("wContinue");
   const it = histItems && histItems[0];
@@ -2504,9 +3153,10 @@ function renderContinue() {
 function loadContinue() {
   api("/my-analyses", undefined, "GET").then((r) => { histItems = r.items || []; renderContinue(); }).catch(() => {});
 }
-function goWelcome() { setHash(null); show("welcome"); loadContinue(); }
-$("startBtn").addEventListener("click", () => show("upload"));
-$("startBtn2").addEventListener("click", () => show("upload"));
+function goWelcome() { cmpNew = null; renderCmpBanner(); setHash(null); show("welcome"); loadContinue(); }
+const startNormal = () => { cmpNew = null; renderCmpBanner(); show("upload"); };
+$("startBtn").addEventListener("click", startNormal);
+$("startBtn2").addEventListener("click", startNormal);
 $("wHistBtn").addEventListener("click", openHistory);
 const brand = document.querySelector("header.top .wordmark");
 brand.setAttribute("role", "link");
@@ -2516,12 +3166,15 @@ brand.addEventListener("keydown", (e) => { if (e.key === "Enter") goWelcome(); }
 applyLang();
 {
   const m = location.hash.match(/^#a=([0-9a-f]{32})$/);
-  if (m) openAnalysis(m[1]); else { show("welcome"); loadContinue(); }
+  const mc = location.hash.match(/^#c=([0-9a-f]{32})-([0-9a-f]{32})$/);
+  if (m) openAnalysis(m[1]); else if (mc) openCompare(mc[1], mc[2]); else { show("welcome"); loadContinue(); }
 }
 /* تغيير الرابط يدوياً أو زر الرجوع: نفتح التحليل المطلوب (setHash يستعمل replaceState فما يسبب تكرار) */
 window.addEventListener("hashchange", () => {
   const m = location.hash.match(/^#a=([0-9a-f]{32})$/);
+  const mc = location.hash.match(/^#c=([0-9a-f]{32})-([0-9a-f]{32})$/);
   if (m && !(lastData && lastData.upload_id === m[1] && curView === "results")) openAnalysis(m[1]);
+  else if (mc && !(cmpIds && cmpIds[0] === mc[1] && cmpIds[1] === mc[2] && curView === "compare")) openCompare(mc[1], mc[2]);
 });
 </script>
 </body>
