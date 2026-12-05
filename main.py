@@ -14,6 +14,7 @@ import pandas as pd
 from fastapi import Body, FastAPI, File, Header, HTTPException, UploadFile
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
+import openai
 from openai import AsyncOpenAI
 from pydantic import BaseModel
 from typing import Literal
@@ -76,8 +77,9 @@ GROQ_BASE_URL = "https://api.groq.com/openai/v1"
 MODEL = "openai/gpt-oss-120b"
 client = AsyncOpenAI(
     base_url=os.environ.get("GROQ_BASE_URL",GROQ_BASE_URL),
-    api_key=os.environ.get("GROQ_API_KEY"),
+    api_key=os.environ.get("GROQ_API_KEY") or "missing-key",   # لو المفتاح ناقص يشتغل السيرفر ويطلع خطأ مفتاح واضح
     timeout=60,
+    max_retries=1,
 )
 UPLOAD_DIR = Path("uploads")
 UPLOAD_DIR.mkdir(exist_ok=True)
@@ -86,7 +88,7 @@ CHARTS_DIR.mkdir(exist_ok=True)
 app.mount("/charts", StaticFiles(directory=CHARTS_DIR), name="charts")
 ALLOWED_EXTENSIONS = {".csv", ".xlsx"}
 MAX_FILE_SIZE = 20 * 1024 * 1024
-MAX_MISSING_RATIO_FILE = 0.6  # إذا كان أكثر من 60% من الملف فارغًا = مخربط
+MAX_MISSING_RATIO_FILE = 0.85  # إذا كان أكثر من 60% من الملف فارغًا = مخربط
 MAX_MISSING_RATIO_COLUMN = 0.5  # عمود أكثر من 50% فارغًا = نحذفه
 ALLOWED_AGG = {"sum", "mean", "median", "count", "max", "min"}
 ALLOWED_CHARTS = {"bar", "pie"}
@@ -163,6 +165,41 @@ def profile_data(df: pd.DataFrame) -> dict:
 # ---------------------------------------------------------------------------
 # دالة عامة لاستدعاء الذكاء الاصطناعي وإرجاع JSON
 # ---------------------------------------------------------------------------
+MSG_NO_INTERNET = ("انقطع الاتصال بالإنترنت أو ما كدرنا نوصل لخدمة الذكاء الاصطناعي. "
+                   "تأكد أن النت شغّال وجرّب مرة ثانية. (No internet connection, check your network and try again.)")
+MSG_TIMEOUT = ("خدمة الذكاء الاصطناعي تأخرت بالرد، غالباً النت ضعيف أو بطيء. جرّب مرة ثانية. "
+               "(The AI service timed out, your connection may be slow. Try again.)")
+MSG_BAD_KEY = ("المشكلة بمفتاح الـ API (GROQ_API_KEY): المفتاح غلط أو منتهي أو ناقص. "
+               "(API key problem: the GROQ_API_KEY is wrong, expired or missing.)")
+MSG_RATE = ("وصلت للحد المسموح من خدمة الذكاء الاصطناعي (الطبقة المجانية). انتظر دقيقة وجرّب مرة ثانية. "
+            "(Rate limit reached, wait a minute and try again.)")
+MSG_MODEL = (f"اسم الموديل '{MODEL}' غير موجود أو ما عندك صلاحية عليه، غيّره من MODEL بالكود. "
+             f"(Model '{MODEL}' was not found or is not allowed for your account.)")
+MSG_SERVICE = ("خدمة الذكاء الاصطناعي نفسها فيها مشكلة مؤقتة من جهتهم. جرّب بعد شوية. "
+               "(The AI provider is having a temporary problem. Try again later.)")
+
+
+def ai_error(exc: Exception) -> HTTPException:
+    """يحوّل خطأ الاتصال بالذكاء الاصطناعي لرسالة تبيّن السبب الحقيقي: نت، مفتاح، حد مجاني، موديل..."""
+    logger.error("AI call failed: %s: %s", type(exc).__name__, exc)
+    if isinstance(exc, openai.APITimeoutError):
+        return HTTPException(status_code=504, detail=MSG_TIMEOUT)
+    if isinstance(exc, openai.APIConnectionError):
+        return HTTPException(status_code=503, detail=MSG_NO_INTERNET)
+    if isinstance(exc, (openai.AuthenticationError, openai.PermissionDeniedError)):
+        return HTTPException(status_code=503, detail=MSG_BAD_KEY)
+    if isinstance(exc, openai.RateLimitError):
+        return HTTPException(status_code=429, detail=MSG_RATE)
+    if isinstance(exc, openai.NotFoundError):
+        return HTTPException(status_code=503, detail=MSG_MODEL)
+    if isinstance(exc, openai.APIStatusError):
+        if exc.status_code >= 500:
+            return HTTPException(status_code=503, detail=MSG_SERVICE)
+        return HTTPException(status_code=502, detail=f"خدمة الذكاء الاصطناعي رفضت الطلب (رمز {exc.status_code}). "
+                                                     f"(The AI service rejected the request, code {exc.status_code}.)")
+    return HTTPException(status_code=500, detail=f"خطأ غير متوقع أثناء الاتصال بالذكاء الاصطناعي: {type(exc).__name__}")
+
+
 async def ask_json(system_prompt: str, payload: dict, max_tokens: int | None = None) -> dict:
     messages = [
         {"role": "system", "content": system_prompt},
@@ -171,8 +208,8 @@ async def ask_json(system_prompt: str, payload: dict, max_tokens: int | None = N
             "content": json.dumps(payload, ensure_ascii=False, default=str),
         },
     ]
-    # أحيانًا يرجع الموديل JSON غير صالح، لذلك نجرّب حتى 3 مرات
-    for _ in range(3):
+    # نجرّب حتى 3 مرات: JSON غير صالح، أو انقطاع نت لحظي، أو عطل مؤقت عند الخدمة
+    for attempt in range(3):
         try:
             response = await client.chat.completions.create(
                 model=MODEL,
@@ -181,12 +218,14 @@ async def ask_json(system_prompt: str, payload: dict, max_tokens: int | None = N
                 temperature=0,
                 **({"max_tokens": max_tokens} if max_tokens else {}),
             )
-        except Exception:
-            raise HTTPException(
-                status_code=503,
-                detail="AI service is not available. Check GROQ_API_KEY, the model "
-                f"name '{MODEL}', and that you have not hit the free rate limit.",
-            )
+        except Exception as exc:
+            transient = isinstance(exc, openai.APIConnectionError) or (
+                isinstance(exc, openai.APIStatusError) and exc.status_code >= 500)
+            bad_json = isinstance(exc, openai.BadRequestError) and "json" in str(exc).lower()
+            if attempt < 2 and (transient or bad_json):
+                await asyncio.sleep(0 if bad_json else 1.5 * (attempt + 1))
+                continue
+            raise ai_error(exc)
         text = (response.choices[0].message.content or "").strip()
         text = re.sub(r"^```(?:json)?|```$", "", text, flags=re.MULTILINE).strip()
         try:
@@ -195,7 +234,7 @@ async def ask_json(system_prompt: str, payload: dict, max_tokens: int | None = N
                 return data
         except json.JSONDecodeError:
             pass
-    raise HTTPException(status_code=502, detail="AI returned an invalid response.")
+    raise HTTPException(status_code=502, detail="الذكاء الاصطناعي رجّع رد غير صالح. جرّب مرة ثانية. (AI returned an invalid response.)")
 
 # ---------------------------------------------------------------------------
 # Agent 1: يفهم نوع البزنس والملف
@@ -220,7 +259,7 @@ def looks_too_messy(df: pd.DataFrame) -> bool:
         return True
     missing_ratio = df.isnull().sum().sum() / df.size
     unnamed_ratio = sum(str(c).startswith(("Unnamed", "column_")) for c in df.columns) / len(df.columns)
-    return missing_ratio > MAX_MISSING_RATIO_FILE or unnamed_ratio > 0.5
+    return missing_ratio > MAX_MISSING_RATIO_FILE or unnamed_ratio > 0.8
 
 # ---------------------------------------------------------------------------
 # التنظيف بواسطة pandas
@@ -586,6 +625,25 @@ def clean_data(df: pd.DataFrame, understanding: dict) -> tuple[pd.DataFrame, dic
     report["rows_after"] = len(df)
     report["columns_after"] = len(df.columns)
     return df, report
+def safe_clean(raw_df: pd.DataFrame, understanding: dict) -> tuple[pd.DataFrame, dict]:
+    """ينظّف الملف، وإذا صار أي خطأ غير متوقع بسبب خربطة بالبيانات ما نوقف التحليل: نجرّب بدون تعليمات الذكاء الاصطناعي، وأخيراً تنظيف أساسي."""
+    try:
+        return clean_data(raw_df, understanding)
+    except Exception:
+        logger.error("clean_data failed:\n%s", traceback.format_exc())
+    if understanding:
+        try:
+            return clean_data(raw_df, {})
+        except Exception:
+            logger.error("clean_data (no hints) failed:\n%s", traceback.format_exc())
+    d = raw_df.dropna(how="all").dropna(axis=1, how="all").reset_index(drop=True)
+    report = {"rows_before": len(raw_df), "columns_before": len(raw_df.columns), "rows_after": len(d),
+              "columns_after": len(d.columns), "filled_columns": {}, "filled_cells": {}, "dropped_columns": [],
+              "dropped_rows_missing": 0, "duplicates_removed": 0, "duplicates_kept": 0, "converted_columns": {},
+              "conversion_losses": {}, "standardized_columns": {}, "sparse_columns": []}
+    return d, report
+
+
 # === نهاية التنظيف =========================================================
 
 # ---------------------------------------------------------------------------
@@ -755,6 +813,27 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
                  "top_n": spec.get("top_n", 10), "chart": spec.get("chart") if spec.get("chart") in ALLOWED_CHARTS else "bar",
                  "title": spec.get("title", "تحليل")},
     }
+
+
+def fallback_specs(df: pd.DataFrame, limit: int = 4) -> list:
+    """آخر حل: إذا ما طلع أي تحليل (ملف صغير أو فيه خربطة)، نعمل تحليل عدّ بسيط لأي أعمدة فيها تنوّع."""
+    out = []
+    for c in df.columns:
+        if len(out) >= limit:
+            break
+        col = df[c]
+        if pd.api.types.is_datetime64_any_dtype(col) or pd.api.types.is_bool_dtype(col) or str(c) == SOURCE_COL:
+            continue
+        try:
+            u = col.nunique(dropna=True)
+        except TypeError:
+            continue
+        if 2 <= u <= MAX_DIM_UNIQUE and u < len(df):
+            spec = _clean_spec({"kind": "group_agg", "group_by": str(c), "value": None, "agg": "count",
+                                "top_n": 10, "chart": "bar"})
+            spec["title"] = auto_title(spec, "ar")
+            out.append(spec)
+    return out
 
 
 def augment_specs(df: pd.DataFrame, specs: list) -> list:
@@ -1016,10 +1095,10 @@ async def upload_file(
     business_type = understanding.get("business_type", "غير معروف")
     # ---- التنظيف ----
     raw_df = df
-    df, cleaning_report = await asyncio.to_thread(clean_data, raw_df, understanding)
+    df, cleaning_report = await asyncio.to_thread(safe_clean, raw_df, understanding)
     if df.empty or len(df.columns) < 2:
         logger.warning("Cleaning emptied the data (rows=%s, cols=%s). Retrying without AI hints.", len(df), len(df.columns))
-        df, cleaning_report = await asyncio.to_thread(clean_data, raw_df, {})
+        df, cleaning_report = await asyncio.to_thread(safe_clean, raw_df, {})
     if df.empty or len(df.columns) < 2:
         cleanup()
         raise HTTPException(status_code=422, detail=MESSY_MESSAGE)
@@ -1037,7 +1116,13 @@ async def upload_file(
     extra_pairs = await asyncio.to_thread(lambda: [(s, run_analysis(df, s)) for s in extra_specs])
     results += [r for _, r in extra_pairs if r]
     used_specs += [s for s, r in extra_pairs if r]
+    if not results:                                        # آخر حل قبل ما نرفض الملف
+        fb_specs = await asyncio.to_thread(fallback_specs, df)
+        fb_pairs = await asyncio.to_thread(lambda: [(s, run_analysis(df, s)) for s in fb_specs])
+        results = [r for _, r in fb_pairs if r]
+        used_specs = [s for s, r in fb_pairs if r]
     if not results:
+        cleanup()
         raise HTTPException(
             status_code=422,
             detail="ما قدرنا نطلع تحليلًا مفيدًا من هذا الملف.",
