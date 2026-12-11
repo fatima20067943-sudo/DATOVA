@@ -630,6 +630,20 @@ body.print-results .explain{display:none!important}
   body.print-cmp .list svg[fill="#D4AF37"]{fill:#111111!important}
   body.print-cmp .list svg[stroke="#D4AF37"]{stroke:#111111!important}
 }
+
+/* ---------- تحليل عمودين (جدول التقاطع) + شرح الأسباب ---------- */
+.xwrap{overflow:auto;margin-top:14px;max-height:360px;border-radius:12px;border:1px solid var(--glass-line)}
+.xtable{border-collapse:collapse;width:100%;font-size:13px;color:var(--ink)}
+.xtable th,.xtable td{padding:6px 10px;border-bottom:1px solid var(--glass-line);text-align:start;white-space:nowrap}
+.xtable thead th{position:sticky;top:0;background:#1A1A1D;color:var(--ink);z-index:1;font-size:12px}
+.xtable tbody th{font-weight:600}
+.xtable td.n{direction:ltr;text-align:end;font-variant-numeric:tabular-nums}
+.xtable td.b{font-weight:700}
+.why-h{margin:16px 0 8px;color:var(--ink);font-size:15px}
+@media print{
+  body.print-results .xwrap{max-height:none;overflow:visible;border:1px solid #ccc}
+  body.print-results .xtable thead th{background:#EDEDED!important;position:static}
+}
 </style>
 </head>
 <body>
@@ -718,7 +732,7 @@ body.print-results .explain{display:none!important}
     <span class="wordmark sm" aria-label="Beyond">BEY<img class="logo-o" alt="" data-mark>ND</span>
     <p>Beyond the Visible.</p>
     <p data-i18n="footer"></p>
-    <p dir="ltr" style="font-size:12px;opacity:.6">build 2026-11-28 · multi-file · chart-explain · compare</p>
+    <p dir="ltr" style="font-size:12px;opacity:.6">build 2026-12-10 · cross-columns · calendar-why</p>
   </footer>
 </div>
 <script>
@@ -803,6 +817,14 @@ const I18N = {
     exMark: "؟", explainBtn: "اشرح لي هذا المخطط", explainTitle: "شرح المخطط", exHow: "كيف تقرأه", exTake: "أهم النقاط",
     exWorking: "جاري تحليل المخطط…", exPlaceholder: "اسأل أي سؤال عن هذا المخطط...", exAsk: "اسأل",
     exQ1: "شنو أهم شي أنتبه له؟", exQ2: "شنو أسوي حسب هذا المخطط؟", exQ3: "شلون أقرأ هذي الأرقام؟",
+    fieldGroup2: "العمود الثاني (اختياري)", none2: "بدون (عمود واحد)", rowTotal: "المجموع",
+    whyBtn: "اشرح أسباب الارتفاع والانخفاض", whyTitle: "أسباب محتملة للارتفاع والانخفاض (حسب التقويم والمناسبات)",
+    whyMeasure: "المقياس", whyDays: "يوم", whyZero: "الأيام بدون بيانات انحسبت صفر",
+    whyWeekday: "المتوسط اليومي حسب يوم الأسبوع", whyEvents: "المناسبات والعطل: المتوقع مقابل الفعلي",
+    whyChanges: "أكبر التغيّرات بين الأشهر", whyReasons: "التفسيرات المحتملة",
+    whyChecks: "تأكد منها بنفسك (البيانات ما تكدر تثبتها)", whyAiFail: "تعذّرت كتابة الشرح بالذكاء الاصطناعي، هذي نتائج الفحص بالكود",
+    whyNote: "الربط بالمناسبات يبيّن تزامناً مو سبب مؤكد. التواريخ الهجرية محسوبة تقريباً (قد تختلف يوم). المتوقع = متوسط الأيام العادية بنفس يوم الأسبوع.",
+    colExpected: "المتوقع (يومياً)", colActual: "الفعلي (يومياً)",
     dupChart: "نسخ وتعديل", chartFilters: "شروط على هذا المخطط فقط",
     chartFiltersHint: "هذي الشروط تنطبق على هذا المخطط فقط، فوق الفلتر العام. مثال: المبلغ من 100000.",
     fieldOrder: "الترتيب", orderAuto: "تلقائي", orderDesc: "الأعلى أولاً", orderAsc: "الأدنى أولاً",
@@ -923,6 +945,14 @@ const I18N = {
     exMark: "?", explainBtn: "Explain this chart", explainTitle: "Chart explanation", exHow: "How to read it", exTake: "Key points",
     exWorking: "Analyzing the chart…", exPlaceholder: "Ask anything about this chart...", exAsk: "Ask",
     exQ1: "What is the most important thing to notice?", exQ2: "What should I do based on this chart?", exQ3: "How do I read these numbers?",
+    fieldGroup2: "Second column (optional)", none2: "None (single column)", rowTotal: "Total",
+    whyBtn: "Explain the rises and drops", whyTitle: "Possible reasons for rises and drops (calendar and occasions)",
+    whyMeasure: "Measure", whyDays: "days", whyZero: "Days without data were counted as zero",
+    whyWeekday: "Daily average by weekday", whyEvents: "Occasions and holidays: expected vs actual",
+    whyChanges: "Biggest month-to-month changes", whyReasons: "Possible explanations",
+    whyChecks: "Verify these yourself (the data cannot prove them)", whyAiFail: "The AI explanation could not be written; these are the code checks",
+    whyNote: "Linking to occasions shows coincidence, not proven cause. Islamic dates are approximate (may differ by a day). Expected = average of normal days on the same weekday.",
+    colExpected: "Expected (daily)", colActual: "Actual (daily)",
     dupChart: "Copy and edit", chartFilters: "Conditions for this chart only",
     chartFiltersHint: "These conditions apply to this chart only, on top of the global filter. Example: amount from 100000.",
     fieldOrder: "Order", orderAuto: "Automatic", orderDesc: "Highest first", orderAsc: "Lowest first",
@@ -1697,6 +1727,7 @@ function buildExplain(a) {
       const data = await api("/explain-chart", {
         lang, title: a.title, chart: a.chart, labels: a.labels, values: a.values, stats: a.stats || {}, spec: a.spec || {},
         scope: a.scope || [], filter: (d.filter_info && d.filter_info.descriptions) || [], business_type: d.business_type || "",
+        matrix: a.matrix || {},
         question: q || null
       });
       st.items.push({ q: q || "", answer: data.answer, how: data.how_to_read || "", takeaways: data.takeaways || [] });
@@ -1757,9 +1788,36 @@ function buildExplain(a) {
   paint();
   return box;
 }
+function matrixTable(a) {
+  const m = a.matrix, sp = a.spec || {};
+  const wrap = el("div", "xwrap");
+  const tb = el("table", "xtable"), hr = el("tr");
+  hr.appendChild(el("th", "", `${sp.group_by || ""} ↓ / ${sp.group_by2 || ""} →`));
+  m.cols.forEach((c) => hr.appendChild(el("th", "", c)));
+  hr.appendChild(el("th", "", t("rowTotal")));
+  tb.appendChild(el("thead")).appendChild(hr);
+  const flat = m.cells.flat().filter((v) => v != null).map((v) => Math.abs(v));
+  const mx = Math.max(...flat, 1);
+  const body = el("tbody");
+  m.rows.forEach((r, i) => {
+    const tr = el("tr");
+    tr.appendChild(el("th", "", r));
+    m.cells[i].forEach((v) => {
+      const td = el("td", "n", v == null ? "—" : fmt(v));
+      if (v != null) td.style.background = `rgba(212,175,55,${(0.06 + (0.5 * Math.abs(v)) / mx).toFixed(2)})`;
+      tr.appendChild(td);
+    });
+    const tot = m.row_totals[i];
+    tr.appendChild(el("td", "n b", tot == null ? "—" : fmt(tot)));
+    body.appendChild(tr);
+  });
+  tb.appendChild(body);
+  wrap.appendChild(tb);
+  return wrap;
+}
 function specForForm(a) {
   const s = a.spec;
-  return { ...s, value: s.value || "", title: s.title || a.title, result_min: s.result_min ?? "", result_max: s.result_max ?? "", order: s.order || "" };
+  return { ...s, value: s.value || "", group_by2: s.group_by2 || "", title: s.title || a.title, result_min: s.result_min ?? "", result_max: s.result_max ?? "", order: s.order || "" };
 }
 function chartCard(a, i, editable) {
   const card = el("article", "card glass");
@@ -1795,7 +1853,7 @@ function chartCard(a, i, editable) {
     rm.title = t("removeChart");
     rm.addEventListener("click", () => {
       dState.form = null;
-      lastData = { ...lastData, analyses: lastData.analyses.filter((_, j) => j !== i), insights_stale: true, problems: undefined };
+      lastData = { ...lastData, analyses: lastData.analyses.filter((_, j) => j !== i), insights_stale: true, problems: undefined, why: undefined };
       renderResults(lastData);
       scheduleInsightsRefresh();
     });
@@ -1812,6 +1870,7 @@ function chartCard(a, i, editable) {
   const isTime = a.labels.length > 1 && a.labels.every((l) => /^\d{4}-\d{2}(-\d{2})?$/.test(l));
   if (a.chart === "pie") card.appendChild(donut(a.labels, a.values));
   else card.appendChild(isTime ? vBars(a.labels, a.values) : hBars(a.labels, a.values));
+  if (a.matrix) card.appendChild(matrixTable(a));
   const st = a.stats;
   if (st) {                                   // أرقام إضافية تحت المخطط (من كل البيانات مو بس المعروض)
     const cs = el("div", "cstats");
@@ -2144,7 +2203,7 @@ async function applyFilter(d, btn, errBox) {
       upload_id: d.upload_id, ...filterPayload(d.filter_meta),
       specs: ensureTrend(currentSpecs(d), d), refresh_insights: true, lang
     });
-    lastData = { ...d, analyses: data.analyses, filter_info: keepInfo(data.filter_info), problems: undefined, insights_stale: !!data.insights_error };
+    lastData = { ...d, analyses: data.analyses, filter_info: keepInfo(data.filter_info), problems: undefined, why: undefined, insights_stale: !!data.insights_error };
     if (!data.insights_error) {
       Object.assign(lastData, { summary: data.summary, insights: data.insights, recommendations: data.recommendations, dismissed: [] });
     }
@@ -2161,7 +2220,7 @@ async function applyFilter(d, btn, errBox) {
 /* يعيد رسم المخططات حسب القائمة الجديدة، ويحدّث الخلاصة والاستنتاجات حتى ما تبقى قديمة */
 async function refreshDashboard(d, specs) {
   const data = await api("/filter", { upload_id: d.upload_id, ...filterPayload(d.filter_meta), specs, refresh_insights: true, lang });
-  lastData = { ...d, analyses: data.analyses, filter_info: keepInfo(data.filter_info), problems: undefined, insights_stale: !!data.insights_error };
+  lastData = { ...d, analyses: data.analyses, filter_info: keepInfo(data.filter_info), problems: undefined, why: undefined, insights_stale: !!data.insights_error };
   if (!data.insights_error) {
     Object.assign(lastData, { summary: data.summary, insights: data.insights, recommendations: data.recommendations, dismissed: [] });
   }
@@ -2191,7 +2250,7 @@ async function refreshInsights(btn) {
     const data = await api("/filter", { upload_id: d.upload_id, ...filterPayload(d.filter_meta), specs: currentSpecs(d), refresh_insights: true, lang });
     if (data.insights_error) throw new Error("ai");
     again = JSON.stringify(currentSpecs(lastData)) !== sig;                  // المستخدم عدّل المخططات أثناء التحديث
-    lastData = { ...lastData, summary: data.summary, insights: data.insights, recommendations: data.recommendations, dismissed: [], problems: undefined, insights_stale: again };
+    lastData = { ...lastData, summary: data.summary, insights: data.insights, recommendations: data.recommendations, dismissed: [], problems: undefined, why: undefined, insights_stale: again };
   } catch (e) {
     lastData = { ...lastData, insights_stale: true };
   } finally {
@@ -2206,14 +2265,15 @@ const visibleCols = (meta, kinds) => meta.columns.filter((c) => kinds.includes(c
 const labeledSel = (text, options, value, onChange) => labeled(text, fSelect(options, value, onChange));
 function blankSpec(meta) {
   const g = visibleCols(meta, ["category", "numeric"])[0];
-  return { kind: "group_agg", group_by: g ? g.name : "", value: "", agg: "count", top_n: 10, chart: "bar", title: "" };
+  return { kind: "group_agg", group_by: g ? g.name : "", group_by2: "", value: "", agg: "count", top_n: 10, chart: "bar", title: "" };
 }
 function normalizeSpec(s, meta, rows) {
   const num = (v) => (v === "" || v == null || isNaN(Number(v)) ? null : Number(v));
   const trend = s.kind === "monthly_trend";
   return {
-    kind: s.kind, group_by: s.group_by, value: s.value || null, agg: s.value ? s.agg : "count",
-    top_n: Math.max(1, Math.min(30, Number(s.top_n) || 10)), chart: trend ? "bar" : s.chart, title: (s.title || "").trim(),
+    kind: s.kind, group_by: s.group_by, group_by2: s.group_by2 || null, top_n2: Math.max(1, Math.min(8, Number(s.top_n2) || 6)),
+    value: s.value || null, agg: s.value ? s.agg : "count",
+    top_n: Math.max(1, Math.min(30, Number(s.top_n) || 10)), chart: (trend || s.group_by2) ? "bar" : s.chart, title: (s.title || "").trim(),
     filters: rowsToFilters(meta, rows), result_min: num(s.result_min), result_max: num(s.result_max), order: trend ? "" : (s.order || "")
   };
 }
@@ -2228,11 +2288,18 @@ function chartForm(d) {
   if (dates.length) kinds.push(["monthly_trend", t("kindTrend")]);
   grid.appendChild(labeledSel(t("fieldKind"), kinds, s.kind, (v) => {
     s.kind = v;
+    s.group_by2 = "";
     s.group_by = ((v === "monthly_trend" ? dates : visibleCols(meta, ["category", "numeric"]))[0] || {}).name || "";
     rebuild();
   }));
   const gOpts = (isTrend ? dates : visibleCols(meta, ["category", "numeric"])).map((c) => [c.name, c.name]);
-  grid.appendChild(labeledSel(isTrend ? t("fieldDate") : t("fieldGroup"), gOpts, s.group_by, (v) => (s.group_by = v)));
+  grid.appendChild(labeledSel(isTrend ? t("fieldDate") : t("fieldGroup"), gOpts, s.group_by, (v) => {
+    s.group_by = v;
+    if (s.group_by2 === v) s.group_by2 = "";
+    rebuild();
+  }));
+  const g2Opts = visibleCols(meta, ["category"]).filter((c) => c.name !== s.group_by).map((c) => [c.name, c.name]);
+  grid.appendChild(labeledSel(t("fieldGroup2"), [["", t("none2")], ...g2Opts], s.group_by2 || "", (v) => { s.group_by2 = v; rebuild(); }));
   grid.appendChild(labeledSel(t("fieldValue"), [["", t("countRows")], ...visibleCols(meta, ["numeric"]).map((c) => [c.name, c.name])], s.value || "", (v) => {
     s.value = v;
     s.agg = v ? (s.agg === "count" ? "sum" : s.agg) : "count";
@@ -2242,7 +2309,7 @@ function chartForm(d) {
     grid.appendChild(labeledSel(t("fieldAgg"), [["sum", t("aggSum")], ["mean", t("aggMean")], ["median", t("aggMedian")], ["max", t("aggMax")], ["min", t("aggMin")]], s.agg, (v) => (s.agg = v)));
   }
   if (!isTrend) {
-    grid.appendChild(labeledSel(t("fieldChart"), [["bar", t("chartBar")], ["pie", t("chartPie")]], s.chart, (v) => (s.chart = v)));
+    if (!s.group_by2) grid.appendChild(labeledSel(t("fieldChart"), [["bar", t("chartBar")], ["pie", t("chartPie")]], s.chart, (v) => (s.chart = v)));
     grid.appendChild(labeled(t("fieldTop"), fInput("number", String(s.top_n), "", (v) => (s.top_n = v), { min: "1", max: "30" })));
   }
   if (!isTrend) grid.appendChild(labeledSel(t("fieldOrder"), [["", t("orderAuto")], ["desc", t("orderDesc")], ["asc", t("orderAsc")]], s.order || "", (v) => (s.order = v)));
@@ -2306,7 +2373,7 @@ function buildDashBar(d) {
     if (!text) return;
     const data = await api("/ask-analysis", { upload_id: d.upload_id, ...filterPayload(d.filter_meta), request: text, lang });
     dState.askText = "";
-    lastData = { ...d, analyses: [...d.analyses, data.analysis], insights_stale: true, problems: undefined };
+    lastData = { ...d, analyses: [...d.analyses, data.analysis], insights_stale: true, problems: undefined, why: undefined };
     renderResults(lastData);
     if (data.note) showMsg(data.note, false);
     scheduleInsightsRefresh();
@@ -2317,6 +2384,51 @@ function buildDashBar(d) {
   if (dState.form) wrap.appendChild(chartForm(d));
   wrap.appendChild(curMsg);
   return wrap;
+}
+function whyCard(d) {
+  const w = d.why, r = w.report || {}, ex = w.explain;
+  const card = el("article", "card glass");
+  const hd = el("div", "lhead");
+  hd.append(el("h3", "", t("whyTitle")), el("span", "note", `${t("whyMeasure")}: ${r.measure || t("countRows")}`));
+  const x = el("button", "fx", "×");
+  x.type = "button";
+  x.title = t("removeItem");
+  x.addEventListener("click", () => { lastData = { ...d, why: undefined }; renderResults(lastData); });
+  hd.appendChild(x);
+  card.appendChild(hd);
+  if (r.range) {
+    card.appendChild(el("p", "cmpsub", `${r.range[0]} → ${r.range[1]} · ${fmt(r.days)} ${t("whyDays")}` + (r.zero_filled ? ` · ${t("whyZero")}` : "")));
+  }
+  if (ex && ex.summary) card.appendChild(el("p", "mquote", ex.summary));
+  if ((r.weekday || []).length) {
+    card.appendChild(el("h4", "why-h", t("whyWeekday")));
+    card.appendChild(hBars(r.weekday.map((k) => k.name), r.weekday.map((k) => k.avg)));
+  }
+  if ((r.events || []).length) {
+    card.appendChild(el("h4", "why-h", t("whyEvents")));
+    card.appendChild(mkTable([t("colItem"), t("colPeriod"), t("colExpected"), t("colActual"), t("colChange")],
+      r.events.map((e) => [e.name, `${e.start} → ${e.end}`, fmt(e.expected_avg), fmt(e.actual_avg), `${e.pct > 0 ? "+" : ""}${e.pct}%`])));
+  }
+  if ((r.changes || []).length) {
+    card.appendChild(el("h4", "why-h", t("whyChanges")));
+    card.appendChild(mkList(r.changes.map((c) => c.note)));
+  }
+  if (ex && (ex.reasons || []).length) {
+    card.appendChild(el("h4", "why-h", t("whyReasons")));
+    const g = el("div", "mgrid");
+    ex.reasons.forEach((re) => g.appendChild(mkCard(re.title, mkP(re.detail), mkEv(re.evidence))));
+    card.appendChild(g);
+  }
+  if (ex && (ex.checks || []).length) {
+    card.appendChild(el("h4", "why-h", t("whyChecks")));
+    card.appendChild(mkList(ex.checks));
+  }
+  if (!ex) {
+    card.appendChild(el("span", "note warn", t("whyAiFail")));
+    if ((r.notes || []).length) card.appendChild(mkList(r.notes));
+  }
+  card.appendChild(el("p", "mnote", t("whyNote")));
+  return card;
 }
 function problemsCard(d) {
   const sevLabel = { high: t("sevHigh"), medium: t("sevMed"), low: t("sevLow") };
@@ -2433,7 +2545,14 @@ function renderResults(d) {
       lastData = { ...d, problems: data.problems, problems_source: data.source };
       renderResults(lastData);
     }, bMsg));
-    insOpts.actions = [pb];
+    const wb = el("button", "btn ghost sm", t("whyBtn"));
+    wb.type = "button";
+    wb.addEventListener("click", () => guarded(wb, async () => {
+      const data = await api("/why-changes", { upload_id: d.upload_id, ...filterPayload(d.filter_meta), specs: currentSpecs(d), lang });
+      lastData = { ...d, why: { ...data, lang } };
+      renderResults(lastData);
+    }, bMsg));
+    insOpts.actions = [pb, wb];
     const ab = el("button", "btn ghost sm", t("betterAdvice"));
     ab.type = "button";
     ab.addEventListener("click", () => { dState.advice = !dState.advice; renderResults(d); });
@@ -2460,6 +2579,7 @@ function renderResults(d) {
   root.appendChild(two);
   if (editable) root.appendChild(bMsg);
   if (d.problems) { const pc = problemsCard(d); pc.style.marginTop = "18px"; root.appendChild(pc); }
+  if (d.why) { const wc = whyCard(d); wc.style.marginTop = "18px"; root.appendChild(wc); }
   if (d.upload_id && d.filter_meta) {          // الخطوة الجاية: الخطة التسويقية
     const cta = el("section", "glass mcta");
     const ct = el("div");

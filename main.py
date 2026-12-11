@@ -32,6 +32,7 @@ import time as _time
 from datetime import time as dt_time
 from difflib import SequenceMatcher
 import math
+from datetime import timedelta
 from reportlab.lib.colors import HexColor, white
 from reportlab.lib.pagesizes import A4
 from reportlab.pdfbase import pdfmetrics
@@ -53,7 +54,7 @@ load_dotenv()
 logger = logging.getLogger("datova")
 app = FastAPI()
 
-APP_VERSION = "2026-11-28 multi-file + chart-explain + compare"
+APP_VERSION = "2026-12-10 cross-columns + calendar-why"
 _APP_DIR = Path(__file__).resolve().parent     # نخدم index.html من جنب هذا الملف مهما كان مكان تشغيل السيرفر
 
 
@@ -70,7 +71,8 @@ def version():
     html = idx.read_text(encoding="utf-8", errors="ignore") if idx.exists() else ""
     return {"version": APP_VERSION, "main_py": str(Path(__file__).resolve()), "index_html": str(idx),
             "index_exists": idx.exists(), "index_has_multi_file": "addFiles" in html,
-            "index_has_chart_explain": "explainMap" in html, "index_has_compare": "renderCompare" in html}
+            "index_has_chart_explain": "explainMap" in html, "index_has_compare": "renderCompare" in html,
+            "index_has_cross": "matrixTable" in html, "index_has_why": "whyCard" in html}
 # Groq (طبقة مجانية). المفتاح يُقرأ من المتغير GROQ_API_KEY
 # اسم الموديل: تحقّق منه في صفحة الموديلات بحسابك في موقع Groq لأنه يتغير
 GROQ_BASE_URL = "https://api.groq.com/openai/v1"
@@ -658,6 +660,7 @@ Plan up to 10 useful and DIFFERENT analyses. Return ONLY valid JSON, no extra te
 "title": "chart title in Arabic",
 "kind": "group_agg" | "monthly_trend",
 "group_by": "<existing column name>",
+"group_by2": "<optional second existing categorical column, or null>",
 "value": "<existing numeric column name, or null to just count rows>",
 "agg": "sum" | "mean" | "median" | "count" | "max" | "min",
 "top_n": 10,
@@ -669,7 +672,8 @@ Rules:
 - Cover EVERY meaningful categorical column. If the table has both a province/governorate column and a city column, plan a separate analysis for EACH of them, never skip one because the other exists. Same for category, branch, payment method, gender, status, etc.
 - Use the most important numeric measure (sales, amount, quantity, profit...) as "value". Also analyze other meaningful measures when they exist, and mix aggregations: sum for amounts, mean for prices and rates, count for frequency.
 - If there is a date column, include one "monthly_trend".
-- Never repeat the same group_by + value + agg.
+- Never repeat the same group_by + group_by2 + value + agg.
+- Include 2 or 3 analyses that use "group_by2" to compare TWO categorical columns together (for example branch x product category, city x payment method). group_by2 must be a categorical column different from group_by. With "monthly_trend", group_by2 splits the trend by a categorical column that has at most 6 values. Leave group_by2 null for single-column analyses.
 - Titles in Arabic, specific, naming the measure and the grouping.
 - "monthly_trend" requires group_by to be a date column and should use chart "bar".
 - Use "pie" only for parts of a whole with few categories (max 6), never for negative values.
@@ -721,10 +725,56 @@ def _num_or_none(v):
     return f if math.isfinite(f) else None
 
 
+MAX_CROSS_ROWS = 15          # أقصى صفوف بجدول التقاطع (العمود الأول)
+MAX_CROSS_COLS = 8           # أقصى أعمدة بجدول التقاطع (العمود الثاني)
+
+
+def _second_keys(s: pd.Series) -> pd.Series:
+    """مفاتيح العمود الثاني: التاريخ يتحول لشهر، والرقم بدون .0، والباقي نص."""
+    if pd.api.types.is_datetime64_any_dtype(s):
+        return s.dt.to_period("M").astype(str)
+    if pd.api.types.is_numeric_dtype(s) and not pd.api.types.is_bool_dtype(s):
+        return s.map(_label)
+    return s.astype(str)
+
+
+def _matrix_for_ai(m):
+    """نسخة صغيرة من جدول التقاطع نرسلها للذكاء الاصطناعي."""
+    if not isinstance(m, dict) or not m.get("rows"):
+        return None
+    return {"rows": m["rows"][:10], "cols": m["cols"][:6], "cells": [row[:6] for row in m["cells"][:10]],
+            "row_totals": m["row_totals"][:10]}
+
+
+def _build_matrix(df, keys, keys2, value, agg, row_order, top_cols, rmin, rmax):
+    """جدول تقاطع: الصفوف = العمود الأول، الأعمدة = أهم قيم العمود الثاني. الخلايا خارج حدود النتيجة تصير فاضية."""
+    use_count = agg == "count" or not value
+    g = df.groupby([keys, keys2])
+    cell = (g.size() if use_count else g[value].agg(agg)).dropna()
+    if cell.empty:
+        return None
+    by_col = cell.groupby(level=1)
+    col_score = by_col.sum() if (use_count or agg == "sum") else by_col.mean()
+    cols = list(col_score.sort_values(ascending=False).head(top_cols).index)
+    tbl = cell.unstack(level=1).reindex(index=list(row_order), columns=cols)
+    cells = []
+    for row in tbl.values:
+        out = []
+        for v in row:
+            ok = pd.notna(v) and (rmin is None or v >= rmin) and (rmax is None or v <= rmax)
+            out.append(round(float(v), 2) if ok else None)
+        cells.append(out)
+    if not any(v is not None for row in cells for v in row):
+        return None
+    return {"cols": [str(c) for c in cols], "cells": cells}
+
+
 def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "ar", cap: int = MAX_TOP_N) -> dict | None:
-    """ينفذ خطة التحليل باستخدام pandas؛ ويتجاهل أي شيء غير مسموح."""
+    """ينفذ خطة التحليل باستخدام pandas؛ ويتجاهل أي شيء غير مسموح.
+    إذا فيه group_by2: تحليل عمودين مع بعض (كل توليفة تنعرض بمخطط + جدول تقاطع)."""
     kind = spec.get("kind", "group_agg")
     group_by = spec.get("group_by")
+    group_by2 = spec.get("group_by2") or None
     value = spec.get("value")
     agg = spec.get("agg", "count")
     chart = spec.get("chart") if spec.get("chart") in ALLOWED_CHARTS else "bar"
@@ -732,10 +782,17 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
         top_n = max(1, min(int(spec.get("top_n", 10)), cap))
     except (TypeError, ValueError):
         top_n = 10
+    try:
+        top_n2 = max(1, min(int(spec.get("top_n2") or 6), MAX_CROSS_COLS))
+    except (TypeError, ValueError):
+        top_n2 = 6
     if group_by not in df.columns or agg not in ALLOWED_AGG:
         return None
     if value and value not in df.columns:
         return None
+    if group_by2 and (group_by2 not in df.columns or group_by2 == group_by):
+        return None
+    cross = bool(group_by2)
     order = spec.get("order") if spec.get("order") in ("asc", "desc") else ""
     # شروط خاصة بهذا المخطط فقط (فوق الفلتر العام): مثلاً المبلغ من 100000 وفوق
     row_filters = [f for f in (spec.get("filters") or []) if isinstance(f, dict)][:MAX_FILTERS]
@@ -747,10 +804,10 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
             return None
         if df.empty:
             return None
-    df = df.dropna(subset=[group_by])
+    df = df.dropna(subset=[group_by] + ([group_by2] if cross else []))
     if df.empty:
         return None
-    numeric_group = (kind != "monthly_trend" and pd.api.types.is_numeric_dtype(df[group_by])
+    numeric_group = (kind != "monthly_trend" and not cross and pd.api.types.is_numeric_dtype(df[group_by])
                      and not pd.api.types.is_bool_dtype(df[group_by]))
     if kind == "monthly_trend":
         if not pd.api.types.is_datetime64_any_dtype(df[group_by]):
@@ -761,6 +818,9 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
         chart = "bar"
     else:
         keys = df[group_by] if numeric_group else df[group_by].astype(str)
+    if cross:
+        chart = "bar"                                   # دائري ما يصلح لعمودين
+    keys2 = _second_keys(df[group_by2]) if cross else None
     if agg == "count" or not value:
         series = df.groupby(keys).size()
     else:
@@ -770,6 +830,14 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
     series = series.dropna()
     if series.empty:
         return None
+    primary = series
+    if cross and kind != "monthly_trend":               # كل توليفة (عمود1 × عمود2) تصير عنصر بالمخطط
+        gp = df.groupby([keys, keys2])
+        pairs = (gp.size() if (agg == "count" or not value) else gp[value].agg(agg)).dropna()
+        if pairs.empty:
+            return None
+        pairs.index = [f"{a} × {b}" for a, b in pairs.index]
+        series = pairs
     rmin, rmax = _num_or_none(spec.get("result_min")), _num_or_none(spec.get("result_max"))
     if rmin is not None:
         series = series[series >= rmin]
@@ -801,6 +869,18 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
                 series = pd.concat([series, pd.Series({OTHERS_LABEL.get(lang, "أخرى"): float(rest.sum())})])
         else:
             series = series.head(top_n)
+    matrix = None
+    if cross:
+        if kind == "monthly_trend":
+            row_order, totals = list(series.index), series
+        else:
+            row_order = list(primary.sort_values(ascending=(order == "asc")).head(min(top_n, MAX_CROSS_ROWS)).index)
+            totals = primary
+        m = _build_matrix(df, keys, keys2, value, agg, row_order, top_n2, rmin, rmax)
+        if m:
+            m["rows"] = [_label(i) for i in row_order]
+            m["row_totals"] = [None if pd.isna(v) else round(float(v), 2) for v in totals.reindex(row_order).values]
+            matrix = m
     return {
         "title": spec.get("title", "تحليل"),
         "chart": chart,
@@ -808,7 +888,9 @@ def run_analysis(df: pd.DataFrame, spec: dict, period: str = "M", lang: str = "a
         "values": [round(float(v), 2) for v in series.values],
         "stats": stats,
         "scope": scope,
-        "spec": {"kind": kind, "group_by": group_by, "value": value or None, "agg": agg,
+        "matrix": matrix,
+        "spec": {"kind": kind, "group_by": group_by, "group_by2": group_by2, "top_n2": top_n2,
+                 "value": value or None, "agg": agg,
                  "filters": row_filters, "result_min": rmin, "result_max": rmax, "order": order,
                  "top_n": spec.get("top_n", 10), "chart": spec.get("chart") if spec.get("chart") in ALLOWED_CHARTS else "bar",
                  "title": spec.get("title", "تحليل")},
@@ -859,14 +941,14 @@ def augment_specs(df: pd.DataFrame, specs: list) -> list:
         measure = max(set(ai_values), key=ai_values.count)
     else:
         measure = next((c for c in numeric if _ADDITIVE_COL.search(c)), numeric[0] if numeric else None)
-    seen = {(s.get("kind", "group_agg"), s.get("group_by"), s.get("value") or None, s.get("agg")) for s in specs}
-    used_groups = {s.get("group_by") for s in specs}
+    seen = {(s.get("kind", "group_agg"), s.get("group_by"), s.get("group_by2") or None, s.get("value") or None, s.get("agg")) for s in specs}
+    used_groups = {s.get("group_by") for s in specs if not s.get("group_by2")}
     used_values = {s.get("value") for s in specs if s.get("value")}
     extra: list = []
 
     def add(spec: dict) -> None:
         spec = _clean_spec(spec)
-        key = (spec["kind"], spec["group_by"], spec["value"], spec["agg"])
+        key = (spec["kind"], spec["group_by"], spec.get("group_by2"), spec["value"], spec["agg"])
         if key in seen or len(specs) + len(extra) >= MAX_TOTAL_ANALYSES:
             return
         seen.add(key)
@@ -887,6 +969,14 @@ def augment_specs(df: pd.DataFrame, specs: list) -> list:
             if m not in used_values and m != measure:
                 add({"kind": "group_agg", "group_by": dims[0][1], "value": m,
                      "agg": "sum" if _ADDITIVE_COL.search(m) else "mean", "top_n": 10, "chart": "bar"})
+    # 4) تحليل عمودين مع بعض: أول عمودين تصنيفيين، وأهم عمود قليل القيم مع الزمن
+    if len(dims) >= 2 and not any(s.get("group_by2") for s in specs):
+        (u1, c1), (u2, c2) = dims[0], dims[1]
+        add({"kind": "group_agg", "group_by": c2, "group_by2": c1, "value": measure,
+             "agg": "sum" if measure else "count", "top_n": 10, "chart": "bar"})
+    if dates and dims and dims[0][0] <= 6 and not any(s.get("kind") == "monthly_trend" and s.get("group_by2") for s in specs):
+        add({"kind": "monthly_trend", "group_by": dates[0], "group_by2": dims[0][1], "value": measure,
+             "agg": "sum" if measure else "count", "chart": "bar"})
     return extra
 
 
@@ -916,7 +1006,7 @@ def make_chart(result: dict) -> str:
 INSIGHTS_PROMPT = """You are a business advisor for owners with no data expertise.
 You receive the business type and the results of several analyses. Each has: title, group_by, value, agg, the shown labels/values, and 'stats' (groups = number of groups, total, top_share = % of the biggest group, low_label, change_pct = change of the last period vs the previous one).
 Write in simple Arabic. Base every point ONLY on the numbers you were given; do not invent data. If a 'filter' field is present, the numbers cover only that filtered subset; mention this briefly in the summary. Likewise an analysis with a non-empty 'scope' covers only the rows or groups matching those conditions; say so when you use its numbers.
-Cover every analysis dimension: if related columns exist (for example governorate and city), comment on both and how they relate. Mention the biggest and smallest groups, the share in %, and any change over time.
+Some analyses have group_by2: labels like "A × B" are combinations of two columns and 'matrix' is the cross table; compare across both dimensions (which combination is strongest or weakest, and whether one column behaves differently inside another). Cover every analysis dimension: if related columns exist (for example governorate and city), comment on both and how they relate. Mention the biggest and smallest groups, the share in %, and any change over time.
 Return ONLY valid JSON, no extra text, in this exact shape:
 {
 "summary": "3-4 sentences summarizing the overall picture",
@@ -1205,7 +1295,7 @@ MAX_FILTERS = 10
 MAX_FILTER_VALUES = 500
 PERIODS = {"day": "D", "week": "W", "month": "M"}
 TREND_POINTS = {"D": 31, "W": 26, "M": 24}
-SPEC_KEYS = ("kind", "group_by", "value", "agg", "top_n", "chart", "title", "filters", "result_min", "result_max", "order")
+SPEC_KEYS = ("kind", "group_by", "group_by2", "top_n2", "value", "agg", "top_n", "chart", "title", "filters", "result_min", "result_max", "order")
 MAX_DASH_CHARTS = 20
 SEVERITY = {"high": 0, "medium": 1, "low": 2}
 AGG_WORDS = {
@@ -1246,6 +1336,8 @@ class FilterSpec(BaseModel):
 class SpecIn(BaseModel):
     kind: Literal["group_agg", "monthly_trend"] = "group_agg"
     group_by: str
+    group_by2: str | None = None
+    top_n2: int = 6
     value: str | None = None
     agg: Literal["sum", "mean", "median", "count", "max", "min"] = "count"
     top_n: int = 10
@@ -1429,7 +1521,17 @@ def _clean_spec(d: dict) -> dict:
         except Exception:
             continue
     order = d.get("order") if d.get("order") in ("asc", "desc") and kind != "monthly_trend" else ""
-    return {"kind": kind, "group_by": str(d.get("group_by") or "")[:200],
+    group_by = str(d.get("group_by") or "")[:200]
+    group_by2 = str(d.get("group_by2") or "")[:200] or None
+    if group_by2 == group_by:
+        group_by2 = None
+    try:
+        top_n2 = max(1, min(int(d.get("top_n2") or 6), MAX_CROSS_COLS))
+    except (TypeError, ValueError):
+        top_n2 = 6
+    if group_by2:
+        chart = "bar"
+    return {"kind": kind, "group_by": group_by, "group_by2": group_by2, "top_n2": top_n2,
             "value": str(value)[:200] if value else None, "agg": agg, "top_n": top_n,
             "chart": chart, "title": str(d.get("title") or "")[:150],
             "filters": filters, "result_min": _num_or_none(d.get("result_min")),
@@ -1440,8 +1542,12 @@ def auto_title(spec: dict, lang: str) -> str:
     a, by = AGG_WORDS[lang], ("حسب" if lang == "ar" else "by")
     v = spec.get("value")
     what = f"{a[spec.get('agg', 'count')]} {v}" if v else a["count"]
+    g2 = spec.get("group_by2")
     if spec.get("kind") == "monthly_trend":
-        return f"{WORDS[lang]['trend']}: {what}"
+        base = f"{WORDS[lang]['trend']}: {what}"
+        return f"{base} {by} {g2}" if g2 else base
+    if g2:
+        return f"{what} {by} {spec.get('group_by')} × {g2}"
     return f"{what} {by} {spec.get('group_by')}"
 
 
@@ -1474,7 +1580,7 @@ def compute_dashboard(df: pd.DataFrame, saved: dict, req: "FilterRequest"):
                                       "value": value, "agg": "sum" if value else "count", "title": w["trend"]}))
         descs.append(f"{w['gran']}: {label}")
     if hidden:
-        specs = [s for s in specs if s["group_by"] not in hidden and s["value"] not in hidden]
+        specs = [s for s in specs if s["group_by"] not in hidden and s["value"] not in hidden and s.get("group_by2") not in hidden]
         descs.append(f"{w['hidden_cols']}: " + "، ".join(sorted(hidden)))
 
     results, skipped = [], []
@@ -1615,6 +1721,7 @@ Return ONLY valid JSON, no extra text, in this exact shape:
 "title": "chart title in Arabic",
 "kind": "group_agg" | "monthly_trend",
 "group_by": "<existing column name>",
+"group_by2": "<optional second existing categorical column, or null>",
 "value": "<existing numeric column name, or null to just count rows>",
 "agg": "sum" | "mean" | "median" | "count" | "max" | "min",
 "top_n": 10,
@@ -1626,6 +1733,7 @@ Return ONLY valid JSON, no extra text, in this exact shape:
 }
 }
 Rules:
+- If the request involves TWO columns (for example "sales per city and category", "each branch by month", "payment method for every governorate"), put the main one in group_by and the second categorical column in group_by2 (for a time split use kind "monthly_trend" with the date column in group_by and the category in group_by2). Otherwise group_by2 must be null.
 - Only group-and-aggregate analyses and time trends are supported. If the request needs anything else (predictions, joins, comparing two numeric columns, percentage change), either pick the closest supported analysis and say so in "reason", or set "possible" to false and explain what is supported.
 - 'filters' are conditions on ROWS applied before grouping, only for this chart. numeric column: op "between" with min and/or max (use only min for 'at least', only max for 'at most'). date column: op "between" with start/end as yyyy-mm-dd. category column: op "in"/"not_in" with 'values' copied EXACTLY from columns_info. text column: op "contains"/"not_contains" with 'value'.
 - 'result_min' / 'result_max' limit the aggregated number of each GROUP (for example 'cities whose total sales are above 1,000,000'). If the request talks about individual sales/orders/rows ('sales of 100k and above', 'orders under 50') use 'filters' on the amount column; if it talks about the total/average of a group use result_min/result_max. When truly ambiguous prefer 'filters' and say so in 'reason'.
@@ -1679,7 +1787,8 @@ def _analyses_for_ai(analyses: list) -> list:
     out = []
     for r in analyses:
         sp = r.get("spec") or {}
-        out.append({"title": r["title"], "chart": r.get("chart"), "group_by": sp.get("group_by"),
+        out.append({"title": r["title"], "chart": r.get("chart"), "group_by": sp.get("group_by"), "group_by2": sp.get("group_by2"),
+                    "matrix": _matrix_for_ai(r.get("matrix")),
                     "value": sp.get("value"), "agg": sp.get("agg"),
                     "labels": r["labels"][:15], "values": r["values"][:15], "stats": r.get("stats", {}),
                     "scope": r.get("scope", [])})
@@ -1741,7 +1850,8 @@ async def ask_analysis(req: FilterRequest):
     if not ai.get("possible") or not spec_in:
         raise HTTPException(status_code=422, detail=reason or WORDS[lang]["no_request"])
     spec = _clean_spec(spec_in)
-    if spec["group_by"] not in visible.columns or (spec["value"] and spec["value"] not in visible.columns):
+    if (spec["group_by"] not in visible.columns or (spec["value"] and spec["value"] not in visible.columns)
+            or (spec.get("group_by2") and spec["group_by2"] not in visible.columns)):
         raise HTTPException(status_code=422, detail=reason or WORDS[lang]["no_request"])
     spec["filters"] = [f for f in spec["filters"] if f["column"] in visible.columns]
     spec["title"] = spec["title"] or auto_title(spec, lang)
@@ -1906,6 +2016,265 @@ async def marketing_plan(req: FilterRequest):
                                    "business_type": saved.get("business_type", ""), "goal": goal, "budget": budget}}
 
 
+# ---------------------------------------------------------------------------
+# ربط التواريخ بالعطل والمناسبات: نفسّر الارتفاع والانخفاض بأرقام حقيقية من البيانات
+# (الكود يحسب، والذكاء الاصطناعي بس يصيغ الشرح بدون ما يخترع أرقام)
+# ---------------------------------------------------------------------------
+WEEKDAYS = {"ar": ["الاثنين", "الثلاثاء", "الأربعاء", "الخميس", "الجمعة", "السبت", "الأحد"],
+            "en": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]}
+MIN_WHY_DAYS = 14            # أقل عدد أيام ببيانات حتى نحلل التقويم
+FILL_ZERO_COVERAGE = 0.8     # إذا أكثر من 80% من الأيام فيها بيانات: الأيام الناقصة = صفر (يوم عطلة/إغلاق)
+MIN_EVENT_COVER = 0.6        # لازم 60% من أيام المناسبة تكون داخل نطاق البيانات
+MIN_BASELINE_DAYS = 10       # أقل أيام عادية نقارن بيها
+CHANGE_THRESHOLD = 15.0      # أقل تغيّر % بين شهرين حتى نفسّره
+MAX_WHY_EVENTS = 12
+MAX_WHY_CHANGES = 6
+WHY_MSG = {
+    "ar": "ما لقينا بيانات كافية نربطها بالعطل والمناسبات. نحتاج عمود تاريخ بأيام فعلية (مو شهور بس) ولا يقل عن أسبوعين.",
+    "en": "Not enough data to link with holidays and occasions. We need a date column with real days (not just months) covering at least two weeks.",
+}
+# (المفتاح، عربي، إنجليزي، شهر، يوم، أيام قبل المناسبة تدخل بالفترة: تسوق/استعداد)
+FIXED_EVENTS = [
+    ("newyear", "رأس السنة الميلادية", "New Year", 1, 1, 3),
+    ("army", "عيد تأسيس الجيش العراقي", "Iraqi Army Day", 1, 6, 0),
+    ("valentine", "عيد الحب", "Valentine's Day", 2, 14, 3),
+    ("nowruz", "نوروز وعيد الأم", "Nowruz and Mother's Day", 3, 21, 3),
+    ("labour", "عيد العمال", "Labour Day", 5, 1, 0),
+    ("july14", "ذكرى 14 تموز", "14 July Revolution Day", 7, 14, 0),
+    ("national", "العيد الوطني", "National Day", 10, 3, 0),
+    ("xmas", "الكريسماس", "Christmas", 12, 25, 3),
+]
+# (المفتاح، عربي، إنجليزي، شهر هجري، من يوم، إلى يوم، أيام قبل المناسبة)
+HIJRI_EVENTS = [
+    ("hijri_new_year", "رأس السنة الهجرية", "Islamic New Year", 1, 1, 1, 0),
+    ("ashura", "يوم عاشوراء", "Ashura", 1, 10, 10, 0),
+    ("arbaeen", "زيارة الأربعين", "Arbaeen pilgrimage", 2, 20, 20, 5),
+    ("mawlid", "المولد النبوي", "Prophet's birthday", 3, 12, 12, 0),
+    ("nisf_shaban", "ليلة النصف من شعبان", "Mid-Sha'ban", 8, 15, 15, 0),
+    ("ramadan", "شهر رمضان", "Ramadan", 9, 1, 29, 5),
+    ("eid_fitr", "عيد الفطر", "Eid al-Fitr", 10, 1, 3, 6),
+    ("eid_adha", "عيد الأضحى", "Eid al-Adha", 12, 10, 13, 5),
+    ("ghadir", "عيد الغدير", "Eid al-Ghadir", 12, 18, 18, 0),
+]
+
+
+def _hijri_to_date(hy: int, hm: int, hd: int):
+    """تحويل هجري -> ميلادي بالتقويم الحسابي (تقريبي: ممكن يختلف يوم عن رؤية الهلال)."""
+    jd = hd + math.ceil(29.5 * (hm - 1)) + (hy - 1) * 354 + (3 + 11 * hy) // 30 + 1948438.5
+    return (datetime(1970, 1, 1) + timedelta(days=jd - 2440587.5)).date()
+
+
+def calendar_events(y0: int, y1: int, ar: bool) -> list:
+    out = []
+    for y in range(y0, y1 + 1):
+        for key, nar, nen, m, d, lead in FIXED_EVENTS:
+            s = datetime(y, m, d).date()
+            out.append({"key": key, "name": nar if ar else nen, "start": s, "end": s, "lead": lead})
+        first = datetime(y, 11, 1).date()                                   # الجمعة السوداء = الجمعة بعد رابع خميس بتشرين الثاني
+        bf = first + timedelta(days=(3 - first.weekday()) % 7 + 21 + 1)
+        out.append({"key": "blackfriday", "name": "الجمعة السوداء" if ar else "Black Friday", "start": bf, "end": bf, "lead": 0})
+    lo, hi = int((y0 - 622) * 33 / 32) - 1, int((y1 - 622) * 33 / 32) + 2
+    for hy in range(lo, hi + 1):
+        for key, nar, nen, hm, d1, d2, lead in HIJRI_EVENTS:
+            s = _hijri_to_date(hy, hm, d1)
+            if y0 - 1 <= s.year <= y1 + 1:
+                out.append({"key": key, "name": nar if ar else nen, "start": s,
+                            "end": s + timedelta(days=d2 - d1), "lead": lead})
+    return out
+
+
+def _change_note(c: dict, ar: bool) -> str:
+    up = c["pct"] > 0
+    n = _num_text
+    if ar:
+        s = f"{c['period']}: {'ارتفع' if up else 'انخفض'} {abs(c['pct']):.0f}% عن {c['prev']} ({n(c['prev_total'])} ← {n(c['total'])})."
+        if c["partial"]:
+            s += " أحد الشهرين غير مكتمل بالبيانات، فالفرق قد يكون ظاهرياً."
+        if c["days_prev"] != c["days_cur"]:
+            s += f" عدد الأيام مختلف ({c['days_prev']} مقابل {c['days_cur']} يوم) والمتوسط اليومي تغيّر {c['avg_pct']:+.0f}%."
+        if c["events_cur"]:
+            s += " تزامن مع: " + "، ".join(c["events_cur"][:4]) + "."
+        elif c["events_prev"] and not up:
+            s += " الشهر السابق كان فيه: " + "، ".join(c["events_prev"][:3]) + "."
+        if c["fridays_prev"] != c["fridays_cur"]:
+            s += f" عدد أيام الجمعة {c['fridays_prev']} ← {c['fridays_cur']}."
+        return s
+    s = f"{c['period']}: {'up' if up else 'down'} {abs(c['pct']):.0f}% vs {c['prev']} ({n(c['prev_total'])} → {n(c['total'])})."
+    if c["partial"]:
+        s += " One of the two months is incomplete in the data, so the gap may be apparent only."
+    if c["days_prev"] != c["days_cur"]:
+        s += f" The months have different lengths ({c['days_prev']} vs {c['days_cur']} days); the daily average changed {c['avg_pct']:+.0f}%."
+    if c["events_cur"]:
+        s += " Coincided with: " + ", ".join(c["events_cur"][:4]) + "."
+    elif c["events_prev"] and not up:
+        s += " The previous month included: " + ", ".join(c["events_prev"][:3]) + "."
+    if c["fridays_prev"] != c["fridays_cur"]:
+        s += f" Fridays: {c['fridays_prev']} → {c['fridays_cur']}."
+    return s
+
+
+def calendar_report(df: pd.DataFrame, lang: str) -> dict | None:
+    """يربط التواريخ بأيام الأسبوع والعطل والمناسبات، ويقارن المتوقع (أيام عادية بنفس يوم الأسبوع) بالفعلي."""
+    ar = lang != "en"
+    dcols = [c for c in df.columns if pd.api.types.is_datetime64_any_dtype(df[c])]
+    if not dcols:
+        return None
+    dc = dcols[0]
+    d = df.dropna(subset=[dc])
+    if d.empty:
+        return None
+    nums = [str(c) for c in d.columns if pd.api.types.is_numeric_dtype(d[c]) and not pd.api.types.is_bool_dtype(d[c])
+            and not _ID_COL.search(str(c)) and d[c].nunique(dropna=True) > 1]
+    measure = next((c for c in nums if _ADDITIVE_COL.search(c)), nums[0] if nums else None)
+    days = d[dc].dt.normalize()
+    if getattr(days.dt, "tz", None) is not None:
+        days = days.dt.tz_localize(None)
+    daily = (d.groupby(days)[measure].sum() if measure else d.groupby(days).size()).astype(float).sort_index()
+    daily.index = pd.DatetimeIndex(daily.index)
+    if len(daily) < MIN_WHY_DAYS or (daily.index.day == 1).all():
+        return None
+    first, last = daily.index.min(), daily.index.max()
+    span = (last - first).days + 1
+    zero_filled = len(daily) / span >= FILL_ZERO_COVERAGE
+    if zero_filled:
+        daily = daily.reindex(pd.date_range(first, last, freq="D"), fill_value=0.0)
+    idx = daily.index
+    overall = float(daily.mean())
+    names = WEEKDAYS["ar" if ar else "en"]
+
+    # --- أيام الأسبوع
+    weekday = []
+    if span >= 21 and overall > 0:
+        for k in range(7):
+            sel = daily[idx.dayofweek == k]
+            if len(sel) >= 2:
+                weekday.append({"day": k, "name": names[k], "avg": round(float(sel.mean()), 2),
+                                "pct": round((float(sel.mean()) / overall - 1) * 100, 1), "days": int(len(sel))})
+
+    # --- المناسبات: الفعلي مقابل المتوقع (متوسط الأيام العادية بنفس يوم الأسبوع)
+    wins = []
+    for e in calendar_events(first.year, last.year, ar):
+        ws, we = pd.Timestamp(e["start"]) - pd.Timedelta(days=e["lead"]), pd.Timestamp(e["end"])
+        if we >= first and ws <= last:
+            wins.append({**e, "ws": ws, "we": we})
+    mask = np.zeros(len(idx), dtype=bool)
+    for w in wins:
+        mask |= np.asarray((idx >= w["ws"]) & (idx <= w["we"]))
+    baseline = daily[~mask]
+    events = []
+    if len(baseline) >= MIN_BASELINE_DAYS and float(baseline.mean()) > 0:
+        base_mean = float(baseline.mean())
+        base_dow = baseline.groupby(baseline.index.dayofweek).mean()
+        for w in wins:
+            sel = daily[(idx >= w["ws"]) & (idx <= w["we"])]
+            length = (w["we"] - w["ws"]).days + 1
+            if len(sel) < max(1, MIN_EVENT_COVER * length):
+                continue
+            expected = float(sum(base_dow.get(int(k), base_mean) for k in sel.index.dayofweek))
+            if expected <= 0:
+                continue
+            actual = float(sel.sum())
+            events.append({"key": w["key"], "name": w["name"], "start": str(w["ws"].date()), "end": str(w["we"].date()),
+                           "lead": int(w["lead"]), "days": int(len(sel)),
+                           "actual_avg": round(actual / len(sel), 2), "expected_avg": round(expected / len(sel), 2),
+                           "pct": round((actual / expected - 1) * 100, 1), "_w": abs(actual - expected)})
+    events.sort(key=lambda e: -e["_w"])
+    events = [{k: v for k, v in e.items() if k != "_w"} for e in events[:MAX_WHY_EVENTS]]
+
+    # --- أكبر التغيّرات بين الأشهر + حقائق التقويم لكل شهر
+    per = idx.to_period("M")
+    mon = daily.groupby(per).sum()
+    ndays = daily.groupby(per).size()
+    fridays = pd.Series(np.asarray(idx.dayofweek == 4), index=idx).groupby(per).sum()
+    ev_days = pd.Series(mask, index=idx).groupby(per).sum()
+    ev_names: dict = {}
+    for w in wins:
+        for p in pd.period_range(max(w["ws"], first), min(w["we"], last), freq="M"):
+            if w["name"] not in ev_names.setdefault(p, []):
+                ev_names[p].append(w["name"])
+    months = list(mon.index)
+
+    def partial(p) -> bool:
+        return first > p.start_time or last.normalize() < p.end_time.normalize()
+
+    changes = []
+    for i in range(1, len(months)):
+        p, q = months[i - 1], months[i]
+        a, b = float(mon[p]), float(mon[q])
+        if a <= 0:
+            continue
+        pct = (b - a) / a * 100
+        if abs(pct) < CHANGE_THRESHOLD:
+            continue
+        dp, dq = int(ndays[p]), int(ndays[q])
+        c = {"period": str(q), "prev": str(p), "prev_total": round(a, 2), "total": round(b, 2), "pct": round(pct, 1),
+             "partial": bool(partial(p) or partial(q)), "days_prev": dp, "days_cur": dq,
+             "avg_pct": round(((b / dq) / (a / dp) - 1) * 100, 1) if dp and dq else 0.0,
+             "fridays_prev": int(fridays[p]), "fridays_cur": int(fridays[q]),
+             "event_days_prev": int(ev_days[p]), "event_days_cur": int(ev_days[q]),
+             "events_prev": ev_names.get(p, []), "events_cur": ev_names.get(q, [])}
+        c["note"] = _change_note(c, ar)
+        changes.append(c)
+    changes = sorted(sorted(changes, key=lambda c: -abs(c["pct"]))[:MAX_WHY_CHANGES], key=lambda c: c["period"])
+
+    # --- جمل جاهزة بالكود (تبقى تشتغل حتى لو الذكاء الاصطناعي ما رد)
+    notes = []
+    if len(weekday) >= 5:
+        hi, lo = max(weekday, key=lambda x: x["pct"]), min(weekday, key=lambda x: x["pct"])
+        if hi["pct"] - lo["pct"] >= 15:
+            notes.append(
+                f"أقوى يوم بالأسبوع {hi['name']} ({hi['pct']:+.0f}% عن المتوسط) وأضعف يوم {lo['name']} ({lo['pct']:+.0f}%)." if ar else
+                f"Strongest weekday: {hi['name']} ({hi['pct']:+.0f}% vs average); weakest: {lo['name']} ({lo['pct']:+.0f}%).")
+    for e in events:
+        if abs(e["pct"]) >= 10:
+            notes.append(
+                f"{e['name']} ({e['start']} → {e['end']}): المتوسط اليومي الفعلي {_num_text(e['actual_avg'])} مقابل {_num_text(e['expected_avg'])} المتوقع بنفس أيام الأسبوع ({e['pct']:+.0f}%)." if ar else
+                f"{e['name']} ({e['start']} → {e['end']}): actual daily average {_num_text(e['actual_avg'])} vs {_num_text(e['expected_avg'])} expected for the same weekdays ({e['pct']:+.0f}%).")
+    return {"measure": measure, "date_column": str(dc), "range": [str(first.date()), str(last.date())], "days": int(span),
+            "zero_filled": bool(zero_filled), "weekday": weekday, "events": events, "changes": changes, "notes": notes[:10]}
+
+
+WHY_PROMPT = """You are a business analyst explaining WHY the main measure (sales, amount, rows...) went up or down, for an owner with no data expertise.
+You receive: language, business_type, an optional 'filter', 'calendar' (measure, date range, weekday profile, holiday/occasion windows with expected vs actual daily average, the biggest month-to-month changes with calendar facts and a rule-based note) and the current 'analyses' (labels and values).
+Write in the language given in 'language', in simple words. Rules:
+- Use ONLY the numbers you were given. Never invent data, causes, prices, offers or events.
+- The data shows WHAT changed and WHEN; the calendar only shows a POSSIBLE link. Use cautious wording (may be, coincided with, probably partly) and never present a cause as proven.
+- Islamic dates are calculated approximately and can be off by about a day.
+- For every reason give 'evidence' quoting the real numbers (expected vs actual, weekday effect, number of days, incomplete month).
+- If a change is explained by fewer days, an incomplete month or the weekday mix, say that BEFORE blaming an occasion.
+- 'checks' lists what the owner should verify because the data cannot tell (prices, offers, stock, competitors, closures).
+Return ONLY valid JSON, no extra text, in this exact shape:
+{"summary": "3-4 sentences on the overall pattern", "reasons": [{"title": "short", "detail": "1-3 sentences", "evidence": "the numbers"}], "checks": ["..."]}
+Sizes: 3-8 reasons, 2-5 checks."""
+
+
+@app.post("/why-changes")
+async def why_changes(req: FilterRequest):
+    """يشرح أسباب الارتفاع والانخفاض بربط التواريخ بأيام الأسبوع والعطل والمناسبات (الأرقام من الكود، والصياغة من الذكاء الاصطناعي)."""
+    _check_request(req)
+    lang = "en" if req.lang == "en" else "ar"
+    df, saved = await asyncio.to_thread(load_session, req.upload_id, req.lang)
+    out, filtered = await asyncio.to_thread(compute_dashboard, df, saved, req)
+    rep = await asyncio.to_thread(calendar_report, filtered, lang)
+    if not rep:
+        raise HTTPException(status_code=422, detail=WHY_MSG[lang])
+    explain = None
+    try:
+        ai = await ask_json(WHY_PROMPT, {
+            "language": "Arabic" if lang == "ar" else "English", "business_type": saved.get("business_type", ""),
+            "filter": out["filter_info"]["descriptions"], "calendar": rep,
+            "analyses": _analyses_for_ai(out["analyses"])[:8],
+        }, max_tokens=3000)
+        explain = {"summary": _s(ai.get("summary"), 900),
+                   "reasons": _items(ai.get("reasons"), {"title": 120, "detail": 500, "evidence": 300}, 8),
+                   "checks": _clean_list(ai.get("checks"), 5, 300)}
+        if not (explain["summary"] or explain["reasons"]):
+            explain = None
+    except HTTPException:
+        explain = None
+    return {"report": rep, "explain": explain, "filter": out["filter_info"]["descriptions"]}
+
+
 @app.post("/find-problems")
 async def find_problems(req: FilterRequest):
     """يكتشف المشاكل: فحوصات بالكود (أرقام حقيقية) + الذكاء الاصطناعي يصيغها ويرتبها. إذا فشل نرجّع نتائج الكود."""
@@ -1941,6 +2310,7 @@ Rules:
 - Explain technical terms when they matter: agg sum = total, mean = average per row, median = the middle value, count = number of rows, max/min = highest/lowest.
 - If 'scope' or 'filter' are not empty, say that the numbers cover only that subset.
 - If labels show only the top items out of stats.groups groups, say so.
+- If the chart has group_by2, labels like "A × B" combine two columns and 'matrix' is the cross table (rows = group_by, columns = group_by2): explain which combination is the strongest or weakest and how one column changes inside the other.
 - For a pie chart explain that each slice is the share of the total; for a time chart explain the direction and the peak.
 - If the question asks about causes, reasons, forecasts or anything the numbers cannot answer, say that clearly and suggest what data would help.
 Return ONLY valid JSON, no extra text, in this exact shape:
@@ -1960,6 +2330,7 @@ class ExplainRequest(BaseModel):
     scope: list[str] = []
     filter: list[str] = []
     business_type: str = ""
+    matrix: dict = {}
     question: str | None = None
 
 
@@ -1979,6 +2350,7 @@ async def explain_chart(req: ExplainRequest):
         "chart": {"title": req.title[:150], "type": "pie" if req.chart == "pie" else "bar",
                   "kind": str(sp.get("kind") or "")[:30], "group_by": str(sp.get("group_by") or "")[:100],
                   "value": str(sp.get("value") or "")[:100], "agg": str(sp.get("agg") or "")[:20],
+                  "group_by2": str(sp.get("group_by2") or "")[:100], "matrix": _matrix_for_ai(req.matrix),
                   "labels": labels, "values": values, "stats": stats, "scope": [str(x)[:200] for x in req.scope[:12]]},
         "filter": [str(x)[:200] for x in req.filter[:12]],
         "question": question, "language": "Arabic" if lang == "ar" else "English",
@@ -2053,7 +2425,7 @@ def _align_columns(base: pd.DataFrame, other: pd.DataFrame):
 
 def _remap_spec(spec: dict, mapping: dict) -> dict:
     s = dict(spec)
-    for k in ("group_by", "value"):
+    for k in ("group_by", "group_by2", "value"):
         if s.get(k):
             s[k] = mapping.get(s[k], s[k])
     s["filters"] = [{**f, "column": mapping.get(f.get("column"), f.get("column"))} for f in (s.get("filters") or []) if isinstance(f, dict)]
@@ -2061,7 +2433,7 @@ def _remap_spec(spec: dict, mapping: dict) -> dict:
 
 
 def _spec_key(s: dict) -> str:
-    return json.dumps([s["kind"], s["group_by"], s["value"], s["agg"], s["filters"], s["result_min"], s["result_max"]],
+    return json.dumps([s["kind"], s["group_by"], s.get("group_by2"), s["value"], s["agg"], s["filters"], s["result_min"], s["result_max"]],
                       sort_keys=True, default=str)
 
 
@@ -2269,7 +2641,7 @@ async def compare_analyses(req: CompareRequest, x_owner: str | None = Header(def
 MAX_BLOB_BYTES = 50 * 1024 * 1024     # أكبر حجم (مضغوط) نخزنه للبيانات النظيفة
 MAX_STATE_BYTES = 1_500_000
 STATE_KEYS = ("analyses", "summary", "insights", "recommendations", "problems", "problems_source",
-              "dismissed", "filter_info", "insights_stale", "skipped", "ui", "marketing")
+              "dismissed", "filter_info", "insights_stale", "skipped", "ui", "marketing", "why")
 _DB = {"ready": False, "engine": None}
 
 
